@@ -279,3 +279,20 @@ class RetornoConsulta(models.Model):
         if self.consulta.paciente:
             return f"Retorno de {self.consulta.paciente.nome}"
         return f"Retorno da consulta {self.consulta_id}"
+
+class SuspensaoAvisoPaciente(models.Model):
+    profissional = models.ForeignKey(
+        User, on_delete=models.CASCADE, related_name="suspensoes_avisos"
+    )
+    paciente = models.ForeignKey(
+        Paciente, on_delete=models.CASCADE, related_name="suspensoes_avisos"
+    )
+    suspenso_em = models.DateTimeField(auto_now_add=True)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        unique_together = (("profissional", "paciente"),)
+        verbose_name = "Suspensão de aviso por paciente"
+
+    def __str__(self):
+        return f"Avisos de {self.paciente} para {self.profissional}"
