@@ -382,6 +382,9 @@ def editar_consulta(request, id):
             "editando": True,
             "pode_editar": consulta.pode_editar(),
             "email_profissional": request.user.email,
+            "data_retorno_valor": request.POST.get("data_retorno", "") if request.method == "POST" else "",
+            "hora_retorno_valor": request.POST.get("hora_retorno", "") if request.method == "POST" else "",
+            "tipo_ferida_valor": request.POST.get("tipo_ferida", "") if request.method == "POST" else "",
         }
     )
 
