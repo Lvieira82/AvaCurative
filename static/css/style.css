@@ -1645,3 +1645,59 @@ body:has(.login-shell) .login-institutional-links button span{
     body:has(.login-shell) .health-value-card{min-height:88px;}
     body:has(.login-shell) .login-institutional-links button{font-size:11px;}
 }
+
+
+/* AVA — usar exclusivamente os ramos botânicos originais do acervo */
+body:has(.login-shell)::before,
+body:has(.login-shell)::after{
+    content:"";
+    position:fixed;
+    display:block;
+    z-index:0;
+    pointer-events:none;
+    width:clamp(250px,28vw,470px);
+    height:clamp(210px,27vw,390px);
+    background-repeat:no-repeat;
+    background-size:contain;
+    opacity:.24;
+    filter:sepia(1) saturate(1.45) hue-rotate(350deg);
+}
+body:has(.login-shell)::before{
+    left:-55px;
+    top:7vh;
+    right:auto;
+    bottom:auto;
+    transform:none;
+    background-position:left top;
+    background-image:url("/static/img/folhas_topo.png");
+}
+body:has(.login-shell)::after{
+    right:-55px;
+    bottom:1vh;
+    left:auto;
+    top:auto;
+    transform:none;
+    background-position:right bottom;
+    background-image:url("/static/img/folha_base.png");
+}
+body:has(.login-shell) .container:before,
+body:has(.login-shell) .container:after{
+    content:none!important;
+    display:none!important;
+}
+@media(max-width:850px){
+    body:has(.login-shell)::before{
+        left:-100px;top:8vh;width:270px;height:230px;opacity:.17;
+    }
+    body:has(.login-shell)::after{
+        right:-100px;bottom:1vh;width:270px;height:230px;opacity:.17;
+    }
+}
+@media(max-width:520px){
+    body:has(.login-shell)::before{
+        left:-135px;top:9vh;width:230px;height:190px;
+    }
+    body:has(.login-shell)::after{
+        right:-135px;bottom:0;width:230px;height:190px;
+    }
+}
