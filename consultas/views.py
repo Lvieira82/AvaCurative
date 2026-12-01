@@ -868,7 +868,7 @@ def suspender_avisos_paciente(request, id):
             profissional=request.user, paciente=paciente
         )
         suspensao.ativo = True
-        suspensao.save(update_fields=["ativo", "suspenso_em"] if not _ else ["ativo"])
+        suspensao.save(update_fields=["ativo"])
         messages.success(request, f"Os avisos de {paciente.nome} foram suspensos para seu usuário.")
         return redirect("arquivo_paciente", id=paciente.id)
     return render(request, "consultas/confirmar_suspensao.html", {"paciente": paciente})
