@@ -1744,3 +1744,37 @@ body:has(.login-shell) .container:after{
     .retorno-consulta-form{width:100%;}
     .btn-marcar-retorno{width:100%;}
 }
+
+/* Padronização dos links e ações de navegação do AVA */
+.login-forgot-password{
+    margin:2px 0 5px;
+    align-self:flex-start;
+    font-size:13px;
+}
+.login-forgot-password a{
+    color:#174b34;
+    font-weight:700;
+    text-decoration:none;
+}
+.login-forgot-password a:hover{text-decoration:underline;color:#a98232;}
+.btn-editar{
+    background:#c8a653;
+    color:#173c2b;
+}
+.btn-editar:hover{background:#b58e3f;color:#173c2b;}
+.autocomplete-item{
+    display:flex;
+    flex-direction:column;
+    gap:4px;
+    padding:12px 15px;
+    color:#173c2b;
+    text-decoration:none;
+    border-bottom:1px solid #e9e2d4;
+    background:#fffdf8;
+}
+.autocomplete-item:hover{
+    background:#f3eddf;
+    color:#123f2c;
+}
+.autocomplete-item span{font-size:12px;color:#68756b;}
+.autocomplete-vazio{padding:12px 15px;color:#68756b;}
