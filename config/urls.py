@@ -5,7 +5,7 @@ from django.conf.urls.static import static
 from django.urls import path, reverse_lazy
 from django.contrib.auth import views as auth_views
 from usuarios.views import login_view, logout_view, cadastro_usuario
-from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes,historico_consultas
+from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente
 from consultas.views import nova_consulta, editar_consulta, prescrever_consulta
 from consultas.prescricao_views import ver_prescricao
 from gestao.views import painel_gestao
@@ -58,6 +58,7 @@ urlpatterns = [
     path('paciente/novo/', cadastrar_paciente, name='cadastrar_paciente'),
     path('paciente/buscar/', buscar_paciente, name='buscar_paciente'),
     path('paciente/<int:id>/arquivo/', arquivo_paciente, name='arquivo_paciente'),
+    path('paciente/<int:id>/editar/', editar_paciente, name='editar_paciente'),
     path('consulta/nova/<int:paciente_id>/', nova_consulta, name='nova_consulta'),
     path('consulta/editar/<int:id>/', editar_consulta, name='editar_consulta'),
     path('gestao/', painel_gestao, name='painel_gestao'),
