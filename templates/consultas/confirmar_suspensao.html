@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Suspender avisos | AVA Curativos{% endblock %}
+{% block content %}
+<section class="gestao-container">
+  <h1>Suspender avisos deste paciente</h1>
+  <p>Confirma que não deseja mais receber lembretes sobre <strong>{{ paciente.nome }}</strong>?</p>
+  <p>Esta ação suspende somente os avisos deste paciente para o seu usuário. O cadastro e o histórico clínico serão preservados.</p>
+  <form method="post">{% csrf_token %}
+    <button type="submit" class="btn">Sim, suspender avisos</button>
+    <a href="{% url 'arquivo_paciente' paciente.id %}">Cancelar</a>
+  </form>
+</section>
+{% endblock %}
