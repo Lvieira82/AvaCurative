@@ -117,6 +117,49 @@ Consulta
 
     {% endif %}
 
+
+    <section class="retorno-consulta-card">
+        <div class="retorno-consulta-cabecalho">
+            <div>
+                <h3>📅 Retorno do paciente</h3>
+                {% if retorno and retorno.retorno_agendado %}
+                    <p>Retorno marcado para <strong>{{ retorno.data_retorno|date:"d/m/Y" }}</strong>.</p>
+                {% elif retorno %}
+                    <p><strong>Não foi agendado retorno.</strong></p>
+                {% else %}
+                    <p>Registre se haverá retorno para programar os avisos por e-mail.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <details class="retorno-consulta-detalhes">
+            <summary>{% if retorno %}✏️ Alterar retorno{% else %}＋ Marcar retorno{% endif %}</summary>
+            <form method="post" action="{% url 'marcar_retorno' consulta.id %}" class="retorno-consulta-form">
+                {% csrf_token %}
+                <label for="data_retorno">Data da próxima consulta</label>
+                <input
+                    type="date"
+                    id="data_retorno"
+                    name="data_retorno"
+                    min="{% now 'Y-m-d' %}"
+                    value="{% if retorno and retorno.data_retorno %}{{ retorno.data_retorno|date:'Y-m-d' }}{% endif %}"
+                >
+                <label class="retorno-sem-data">
+                    <input
+                        type="checkbox"
+                        name="sem_retorno"
+                        {% if retorno and not retorno.retorno_agendado %}checked{% endif %}
+                    >
+                    Não houve agendamento de retorno
+                </label>
+                <p class="retorno-ajuda">
+                    Os lembretes serão enviados ao e-mail da profissional: 20h na véspera e 08h no dia marcado. Também será enviado um informativo 48 horas após o registro da consulta.
+                </p>
+                <button type="submit" class="btn btn-marcar-retorno">Salvar retorno</button>
+            </form>
+        </details>
+    </section>
+
     {% if consulta.fotos.all %}
 
     <form
