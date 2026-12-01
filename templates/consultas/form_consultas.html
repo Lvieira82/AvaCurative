@@ -112,15 +112,15 @@ Nova Consulta
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;">
                 <div>
                     <label for="data_retorno">Data do retorno</label>
-                    <input type="date" id="data_retorno" name="data_retorno" min="{% now 'Y-m-d' %}">
+                    <input type="date" id="data_retorno" name="data_retorno" min="{% now 'Y-m-d' %}" value="{{ data_retorno_valor }}">
                 </div>
                 <div>
                     <label for="hora_retorno">Horário</label>
-                    <input type="time" id="hora_retorno" name="hora_retorno">
+                    <input type="time" id="hora_retorno" name="hora_retorno" value="{{ hora_retorno_valor }}">
                 </div>
                 <div>
                     <label for="tipo_ferida">Tipo de ferida</label>
-                    <input type="text" id="tipo_ferida" name="tipo_ferida" maxlength="180" placeholder="Ex.: lesão por pressão">
+                    <input type="text" id="tipo_ferida" name="tipo_ferida" maxlength="180" value="{{ tipo_ferida_valor }}" placeholder="Ex.: lesão por pressão">
                 </div>
             </div>
             <small style="display:block;margin-top:8px;color:#657368;">
