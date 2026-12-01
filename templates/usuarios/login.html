@@ -1,58 +1,63 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}
-Login - Ava Curativos
-{% endblock %}
+{% block title %}Acesso | Ava Curativos{% endblock %}
 
 {% block content %}
-
-<div class="login-page">
-
-    <div class="login-card">
-
-        <div class="login-brand">
-            <h1>Ava Curativos <span class="decor decor-top">🌿</span></h1>
-            <p>Gestão de Pacientes e Consultas</p>
+<section class="login-shell">
+    <div class="login-showcase">
+        <div class="login-showcase-top">
+            <span class="login-kicker">CUIDADO • CIÊNCIA • ACOLHIMENTO</span>
+            <h1>Gestão clínica com cuidado em cada detalhe.</h1>
+            <p>Uma plataforma integrada para organizar pacientes, acompanhar a evolução clínica e fortalecer a qualidade da assistência.</p>
         </div>
 
+        <div class="login-showcase-brand">
+            <img src="{% static 'img/logo_ava.png' %}" alt="Logomarca Ava Curativos">
+            <div>
+                <strong>Ava Curativos</strong>
+                <span>Especialista em Feridas e Curativos</span>
+            </div>
+        </div>
+
+        <div class="login-benefits">
+            <div><span class="login-benefit-icon">✚</span><span>Prontuário e histórico clínico</span></div>
+            <div><span class="login-benefit-icon">▦</span><span>Agenda e acompanhamento</span></div>
+            <div><span class="login-benefit-icon">✓</span><span>Informações organizadas e seguras</span></div>
+        </div>
+
+        <span class="login-showcase-watermark">AVA</span>
+    </div>
+
+    <div class="login-panel">
+        <div class="login-panel-heading">
+            <span class="login-panel-icon">♧</span>
+            <span class="login-eyebrow">ÁREA RESTRITA</span>
+            <h2>Bem-vindo(a) de volta</h2>
+            <p>Entre com suas credenciais para acessar o sistema.</p>
+        </div>
 
         {% if erro %}
-            <div class="alerta">
-                {{ erro }}
-            </div>
+            <div class="alerta" role="alert">{{ erro }}</div>
         {% endif %}
 
-        <form method="post">
+        <form method="post" class="login-form">
             {% csrf_token %}
+            <label for="login-username">Usuário</label>
+            <input id="login-username" type="text" name="username" placeholder="Digite seu usuário" autocomplete="username" required>
 
-            <input
-                type="text"
-                name="username"
-                placeholder="Usuário"
-                required
-            >
+            <label for="login-password">Senha</label>
+            <input id="login-password" type="password" name="password" placeholder="Digite sua senha" autocomplete="current-password" required>
 
-            <input
-                type="password"
-                name="password"
-                placeholder="Senha"
-                required
-            >
-
-            <button type="submit">
-                Entrar
-            </button>
+            <button type="submit" class="login-submit">Acessar plataforma <span aria-hidden="true">→</span></button>
         </form>
-        <a href="{% url 'cadastro_usuario' %}" class="btn-voltar">
-            ➕ Criar nova conta
-        </a>
-        
+
+        <div class="login-register">
+            <span>Primeiro acesso?</span>
+            <a href="{% url 'cadastro_usuario' %}">Criar nova conta</a>
+        </div>
+
+        <div class="login-security"><span>▣</span> Acesso protegido • Uso profissional</div>
     </div>
-
-    <div class="login-footer">
-        Enfermagem • Estomaterapia • Gestão Clínica
-    </div>
-
-</div>
-
+</section>
 {% endblock %}
