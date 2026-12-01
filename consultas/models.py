@@ -249,3 +249,34 @@ class Prescricao(models.Model):
             return f"Prescrição {self.id} - {self.paciente.nome}"
 
         return f"Prescrição {self.id}"
+
+
+class RetornoConsulta(models.Model):
+    """Retorno registrado pela profissional e controle dos lembretes enviados."""
+
+    consulta = models.OneToOneField(
+        Consulta,
+        on_delete=models.CASCADE,
+        related_name="retorno"
+    )
+    profissional = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="retornos_consulta"
+    )
+    data_retorno = models.DateField(null=True, blank=True)
+    retorno_agendado = models.BooleanField(default=False)
+    registrado_em = models.DateTimeField(auto_now_add=True)
+    email_48h_enviado_em = models.DateTimeField(null=True, blank=True)
+    email_vespera_enviado_em = models.DateTimeField(null=True, blank=True)
+    email_dia_enviado_em = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ["-registrado_em"]
+
+    def __str__(self):
+        if self.consulta.paciente:
+            return f"Retorno de {self.consulta.paciente.nome}"
+        return f"Retorno da consulta {self.consulta_id}"
