@@ -511,15 +511,21 @@ def marcar_retorno(request, id):
         }
     )
 
+    mudou_agendamento = (
+        retorno.retorno_agendado != (not sem_retorno)
+        or retorno.data_retorno != data_retorno
+    )
+
     retorno.profissional = request.user
     retorno.data_retorno = data_retorno
     retorno.retorno_agendado = not sem_retorno
 
-    # Ao alterar o retorno, os lembretes referentes à data anterior
-    # são reiniciados para que a nova data receba os avisos corretos.
-    retorno.email_vespera_enviado_em = None
-    retorno.email_dia_enviado_em = None
-    retorno.email_48h_enviado_em = None
+    # Só reinicia os lembretes da data quando o retorno for alterado.
+    # O aviso de 48h é vinculado ao registro da consulta e não se repete.
+    if mudou_agendamento:
+        retorno.email_vespera_enviado_em = None
+        retorno.email_dia_enviado_em = None
+
     retorno.save()
 
     if sem_retorno:
