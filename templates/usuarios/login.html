@@ -21,17 +21,17 @@
         </div>
 
         <div class="login-benefits">
-            <div><span class="login-benefit-icon">✚</span><span>Prontuário e histórico clínico</span></div>
-            <div><span class="login-benefit-icon">▦</span><span>Agenda e acompanhamento</span></div>
-            <div><span class="login-benefit-icon">✓</span><span>Informações organizadas e seguras</span></div>
+            <div><span class="login-benefit-icon" aria-hidden="true">✚</span><span>Prontuário e histórico clínico</span></div>
+            <div><span class="login-benefit-icon" aria-hidden="true">▦</span><span>Agenda e acompanhamento</span></div>
+            <div><span class="login-benefit-icon" aria-hidden="true">✓</span><span>Informações organizadas e seguras</span></div>
         </div>
 
-        <span class="login-showcase-watermark">AVA</span>
+        <span class="login-showcase-watermark" aria-hidden="true">AVA</span>
     </div>
 
     <div class="login-panel">
         <div class="login-panel-heading">
-            <span class="login-panel-icon">♧</span>
+            <span class="login-panel-icon" aria-hidden="true">♧</span>
             <span class="login-eyebrow">ÁREA RESTRITA</span>
             <h2>Bem-vindo(a) de volta</h2>
             <p>Entre com suas credenciais para acessar o sistema.</p>
@@ -57,7 +57,30 @@
             <a href="{% url 'cadastro_usuario' %}">Criar nova conta</a>
         </div>
 
-        <div class="login-security"><span>▣</span> Acesso protegido • Uso profissional</div>
+        <div class="login-security"><span aria-hidden="true">▣</span> Acesso protegido • Uso profissional</div>
+
+        <section class="login-health-values" aria-label="Princípios da assistência">
+            <article>
+                <span class="health-value-icon" aria-hidden="true">♡</span>
+                <strong>Cuidado</strong>
+                <small>humanizado</small>
+            </article>
+            <article>
+                <span class="health-value-icon" aria-hidden="true">✚</span>
+                <strong>Prevenção e</strong>
+                <small>orientação</small>
+            </article>
+            <article>
+                <span class="health-value-icon" aria-hidden="true">♡</span>
+                <strong>Acompanhamento</strong>
+                <small>contínuo</small>
+            </article>
+            <article>
+                <span class="health-value-icon" aria-hidden="true">♢</span>
+                <strong>Segurança</strong>
+                <small>do paciente</small>
+            </article>
+        </section>
     </div>
 </section>
 {% endblock %}
