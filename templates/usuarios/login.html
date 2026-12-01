@@ -4,7 +4,7 @@
 {% block title %}Acesso | Ava Curativos{% endblock %}
 
 {% block content %}
-<section class="login-shell">
+<section class="login-shell" aria-label="Acesso à plataforma Ava Curativos">
     <div class="login-showcase">
         <div class="login-showcase-top">
             <span class="login-kicker">CUIDADO • CIÊNCIA • ACOLHIMENTO</span>
@@ -25,7 +25,6 @@
             <div><span class="login-benefit-icon" aria-hidden="true">▦</span><span>Agenda e acompanhamento</span></div>
             <div><span class="login-benefit-icon" aria-hidden="true">✓</span><span>Informações organizadas e seguras</span></div>
         </div>
-
         <span class="login-showcase-watermark" aria-hidden="true">AVA</span>
     </div>
 
@@ -60,27 +59,110 @@
         <div class="login-security"><span aria-hidden="true">▣</span> Acesso protegido • Uso profissional</div>
 
         <section class="login-health-values" aria-label="Princípios da assistência">
-            <article>
+            <button class="health-value-card is-active" type="button" data-health="care" aria-expanded="true">
                 <span class="health-value-icon" aria-hidden="true">♡</span>
-                <strong>Cuidado</strong>
-                <small>humanizado</small>
-            </article>
-            <article>
+                <strong>Cuidado</strong><small>humanizado</small>
+            </button>
+            <button class="health-value-card" type="button" data-health="prevention" aria-expanded="false">
                 <span class="health-value-icon" aria-hidden="true">✚</span>
-                <strong>Prevenção e</strong>
-                <small>orientação</small>
-            </article>
-            <article>
+                <strong>Prevenção e</strong><small>orientação</small>
+            </button>
+            <button class="health-value-card" type="button" data-health="followup" aria-expanded="false">
                 <span class="health-value-icon" aria-hidden="true">♡</span>
-                <strong>Acompanhamento</strong>
-                <small>contínuo</small>
-            </article>
-            <article>
+                <strong>Acompanhamento</strong><small>contínuo</small>
+            </button>
+            <button class="health-value-card" type="button" data-health="safety" aria-expanded="false">
                 <span class="health-value-icon" aria-hidden="true">♢</span>
-                <strong>Segurança</strong>
-                <small>do paciente</small>
-            </article>
+                <strong>Segurança</strong><small>do paciente</small>
+            </button>
         </section>
+
+        <div class="health-value-detail" id="health-value-detail" aria-live="polite">
+            <strong id="health-detail-title">Cuidado humanizado</strong>
+            <p id="health-detail-text">Acolher cada pessoa com respeito, escuta e atenção individualizada, reconhecendo sua história e suas necessidades. Este princípio traduz a missão da Ava Curativos.</p>
+        </div>
+
+        <nav class="login-institutional-links" aria-label="Identidade institucional">
+            <button type="button" data-institutional="mission"><span aria-hidden="true">◎</span> Missão</button>
+            <button type="button" data-institutional="vision"><span aria-hidden="true">◉</span> Visão</button>
+            <button type="button" data-institutional="values"><span aria-hidden="true">◇</span> Valores</button>
+        </nav>
+        <div class="institutional-detail" id="institutional-detail" aria-live="polite" hidden>
+            <strong id="institutional-title"></strong>
+            <p id="institutional-text"></p>
+        </div>
     </div>
 </section>
+
+<script>
+(function () {
+    const careContent = {
+        care: {
+            title: "Cuidado humanizado",
+            text: "Acolher cada pessoa com respeito, escuta e atenção individualizada, reconhecendo sua história e suas necessidades. Este princípio traduz a missão da Ava Curativos."
+        },
+        prevention: {
+            title: "Prevenção e orientação",
+            text: "Promover educação em saúde, orientar pacientes e familiares e incentivar práticas que previnam complicações e favoreçam a recuperação. É parte do compromisso da Ava Curativos com uma assistência consciente."
+        },
+        followup: {
+            title: "Acompanhamento contínuo",
+            text: "Manter o cuidado organizado ao longo do tempo, registrando a evolução clínica, planejando retornos e acompanhando a resposta ao tratamento. É como transformamos nossa missão em cuidado cotidiano."
+        },
+        safety: {
+            title: "Segurança do paciente",
+            text: "Atuar com responsabilidade, atenção aos registros, confidencialidade e decisões orientadas por critérios profissionais. Segurança e ética sustentam os valores da Ava Curativos."
+        }
+    };
+
+    const institutionalContent = {
+        mission: {
+            title: "Nossa missão",
+            text: "Oferecer cuidado especializado em feridas e curativos com acolhimento, conhecimento técnico e acompanhamento individualizado, promovendo saúde, dignidade e melhor qualidade de vida."
+        },
+        vision: {
+            title: "Nossa visão",
+            text: "Ser reconhecida pela excelência na assistência em feridas e curativos, pela organização do cuidado e pela relação de confiança construída com cada paciente."
+        },
+        values: {
+            title: "Nossos valores",
+            text: "Humanização, ética, respeito, responsabilidade, segurança do paciente, atualização profissional, prevenção e compromisso com a qualidade da assistência."
+        }
+    };
+
+    const detailTitle = document.getElementById("health-detail-title");
+    const detailText = document.getElementById("health-detail-text");
+    const institutionalPanel = document.getElementById("institutional-detail");
+    const institutionalTitle = document.getElementById("institutional-title");
+    const institutionalText = document.getElementById("institutional-text");
+
+    document.querySelectorAll("[data-health]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const item = careContent[button.dataset.health];
+            if (!item) return;
+            detailTitle.textContent = item.title;
+            detailText.textContent = item.text;
+            document.querySelectorAll("[data-health]").forEach(function (other) {
+                const active = other === button;
+                other.classList.toggle("is-active", active);
+                other.setAttribute("aria-expanded", active ? "true" : "false");
+            });
+            institutionalPanel.hidden = true;
+        });
+    });
+
+    document.querySelectorAll("[data-institutional]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            const item = institutionalContent[button.dataset.institutional];
+            if (!item) return;
+            institutionalTitle.textContent = item.title;
+            institutionalText.textContent = item.text;
+            institutionalPanel.hidden = false;
+            document.querySelectorAll("[data-institutional]").forEach(function (other) {
+                other.classList.toggle("is-active", other === button);
+            });
+        });
+    });
+})();
+</script>
 {% endblock %}
