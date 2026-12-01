@@ -37,12 +37,4 @@ class Migration(migrations.Migration):
             name="lembrete_dia_enviado",
             field=models.BooleanField(default=False),
         ),
-        migrations.AddConstraint(
-            model_name="agendaconsulta",
-            constraint=models.UniqueConstraint(
-                condition=~models.Q(status="CANCELADA"),
-                fields=("data", "hora"),
-                name="uniq_agenda_data_hora_ativa",
-            ),
-        ),
     ]
