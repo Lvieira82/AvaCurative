@@ -1,152 +1,72 @@
 from django.db import models
-from django.db import models
-from django.utils import timezone
-from pacientes.models import Paciente
-from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import User
+from pacientes.models import Paciente
+
 
 class Consulta(models.Model):
-
     paciente = models.ForeignKey(
-        Paciente,
-        on_delete=models.CASCADE,
-        related_name="prescricoes",
-        null=True,
-        blank=True
+        Paciente, on_delete=models.CASCADE,
+        related_name="prescricoes", null=True, blank=True
     )
-
     diagnostico_clinico = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Diagnóstico Clínico"
+        blank=True, null=True, verbose_name="Diagnóstico Clínico"
     )
-
-    anamnese = models.TextField(
-        blank=True,
-        null=True
-    )
-
-    conduta = models.TextField(
-        blank=True,
-        null=True
-    )
-
-    diabetes = models.BooleanField(
-        default=False
-    )
-
-    hipertensao = models.BooleanField(
-        default=False,
-        verbose_name="Hipertenso"
-    )
-
-    doenca_cronica = models.BooleanField(
-        default=False,
-        verbose_name="Doença crônica"
-    )
-
+    anamnese = models.TextField(blank=True, null=True)
+    conduta = models.TextField(blank=True, null=True)
+    diabetes = models.BooleanField(default=False)
+    hipertensao = models.BooleanField(default=False, verbose_name="Hipertenso")
+    doenca_cronica = models.BooleanField(default=False, verbose_name="Doença crônica")
     descricao = models.TextField(
-        blank=True,
-        null=True,
-        verbose_name="Observação / Evolução"
+        blank=True, null=True, verbose_name="Observação / Evolução"
     )
-
-    criada_em = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    atualizada_em = models.DateTimeField(
-        auto_now=True
-    )
-
+    criada_em = models.DateTimeField(auto_now_add=True)
+    atualizada_em = models.DateTimeField(auto_now=True)
     status = models.CharField(
         max_length=20,
-        choices=[
-            ("RASCUNHO", "Rascunho"),
-            ("DEFINITIVA", "Definitiva"),
-        ],
+        choices=[("RASCUNHO", "Rascunho"), ("DEFINITIVA", "Definitiva")],
         default="RASCUNHO",
     )
-
-    finalizada_em = models.DateTimeField(
-        null=True,
-        blank=True,
-    )
-
+    finalizada_em = models.DateTimeField(null=True, blank=True)
     finalizada_por = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True,
+        User, on_delete=models.SET_NULL, null=True, blank=True,
         related_name="consultas_finalizadas",
     )
 
     def pode_editar(self):
-        """
-        Rascunho:
-        pode continuar sendo salvo pelo autosave.
-
-        Definitiva:
-        somente pode ser editada no mesmo dia
-        da finalização.
-        """
-
         agora = timezone.localtime()
-
         if self.status == "RASCUNHO":
             return True
-
         if not self.finalizada_em:
             return False
-
-        return (
-            timezone.localtime(
-                self.finalizada_em
-            ).date()
-            == agora.date()
-        )
+        return timezone.localtime(self.finalizada_em).date() == agora.date()
 
     def __str__(self):
         return f"Consulta de {self.paciente.nome}"
-    
-    
-   
 
-    
+
 class AuditoriaConsulta(models.Model):
-
     consulta = models.ForeignKey(
-        Consulta,
-        on_delete=models.CASCADE,
-        related_name="auditorias"
+        Consulta, on_delete=models.CASCADE, related_name="auditorias"
     )
-
     usuario = models.ForeignKey(
-        User,
-        on_delete=models.SET_NULL,
-        null=True,
-        blank=True
+        User, on_delete=models.SET_NULL, null=True, blank=True
     )
-
     descricao_anterior = models.TextField(blank=True, null=True)
     descricao_nova = models.TextField(blank=True, null=True)
-
     diabetes_anterior = models.BooleanField(default=False)
     diabetes_novo = models.BooleanField(default=False)
-
     hipertensao_anterior = models.BooleanField(default=False)
     hipertensao_novo = models.BooleanField(default=False)
-
     doenca_cronica_anterior = models.BooleanField(default=False)
     doenca_cronica_novo = models.BooleanField(default=False)
-
     editado_em = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
         return f"Auditoria da consulta {self.consulta.id}"
-class AgendaConsulta(models.Model):
 
+
+class AgendaConsulta(models.Model):
     STATUS_CHOICES = [
         ("AGENDADA", "Agendada"),
         ("REALIZADA", "Realizada"),
@@ -155,97 +75,71 @@ class AgendaConsulta(models.Model):
     ]
 
     paciente = models.ForeignKey(
-        Paciente,
-        on_delete=models.CASCADE,
-        related_name="agendamentos",
-        blank=True,
-        null=True
+        Paciente, on_delete=models.CASCADE, related_name="agendamentos",
+        blank=True, null=True
     )
-
     data = models.DateField()
-
-    hora = models.TimeField(
-        blank=True,
-        null=True
-    )
-
-    observacao = models.TextField(
-        blank=True,
-        null=True
-    )
-
+    hora = models.TimeField(blank=True, null=True)
+    observacao = models.TextField(blank=True, null=True)
     status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default="AGENDADA"
+        max_length=20, choices=STATUS_CHOICES, default="AGENDADA"
     )
-
     criado_em = models.DateTimeField(auto_now_add=True)
 
-class Meta:
-    ordering = ["data", "hora"]
-    unique_together = ("data", "hora")
+    # Dados do retorno definidos pela profissional ao finalizar a consulta.
+    consulta_origem = models.ForeignKey(
+        Consulta, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name="retornos_agendados"
+    )
+    tipo_ferida = models.CharField(max_length=180, blank=True, default="")
+    email_profissional = models.EmailField(blank=True, default="")
+    lembrete_vespera_enviado = models.BooleanField(default=False)
+    lembrete_dia_enviado = models.BooleanField(default=False)
+
+    class Meta:
+        ordering = ["data", "hora"]
+        constraints = [
+            models.UniqueConstraint(
+                fields=["data", "hora"],
+                condition=~models.Q(status="CANCELADA"),
+                name="uniq_agenda_data_hora_ativa",
+            )
+        ]
+
     def __str__(self):
         return f"{self.data} {self.hora} - {self.status}"
-    
+
+
 class FotoConsulta(models.Model):
-
     consulta = models.ForeignKey(
-        Consulta,
-        on_delete=models.CASCADE,
-        related_name="fotos"
+        Consulta, on_delete=models.CASCADE, related_name="fotos"
     )
-
-    imagem = models.ImageField(
-        upload_to="consultas/fotos/"
-    )
-
-    enviada_em = models.DateTimeField(
-        auto_now_add=True
-    )
+    imagem = models.ImageField(upload_to="consultas/fotos/")
+    enviada_em = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-
         if self.consulta and self.consulta.paciente:
-    
             return (
                 f"{self.consulta.paciente.nome} - "
                 f"{self.enviada_em.strftime('%d/%m/%Y %H:%M')}"
             )
-    
         return f"Foto {self.id}"
+
+
 class Prescricao(models.Model):
-
     paciente = models.ForeignKey(
-        Paciente,
-        on_delete=models.CASCADE,
-        related_name="prescricoes_paciente",
-        null=True,
-        blank=True
+        Paciente, on_delete=models.CASCADE,
+        related_name="prescricoes_paciente", null=True, blank=True
     )
-
     consulta = models.ForeignKey(
-        Consulta,
-        on_delete=models.SET_NULL,
-        related_name="prescricoes_consulta",
-        null=True,
-        blank=True
+        Consulta, on_delete=models.SET_NULL,
+        related_name="prescricoes_consulta", null=True, blank=True
     )
-
-    texto = models.TextField(
-        verbose_name="Prescrição"
-    )
-
-    criada_em = models.DateTimeField(
-        auto_now_add=True
-    )
-
-    atualizada_em = models.DateTimeField(
-        auto_now=True
-    )
+    texto = models.TextField(verbose_name="Prescrição")
+    criada_em = models.DateTimeField(auto_now_add=True)
+    atualizada_em = models.DateTimeField(auto_now=True)
 
     def __str__(self):
         if self.paciente:
             return f"Prescrição {self.id} - {self.paciente.nome}"
-
         return f"Prescrição {self.id}"
