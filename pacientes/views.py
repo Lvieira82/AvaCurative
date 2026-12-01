@@ -143,3 +143,17 @@ def historico_consultas(request, id):
             "consultas": consultas,
         }
     )
+
+@login_required
+def editar_paciente(request, id):
+    paciente = get_object_or_404(Paciente, id=id)
+    if request.method == "POST":
+        form = PacienteForm(request.POST, instance=paciente)
+        if form.is_valid():
+            form.save()
+            from django.contrib import messages
+            messages.success(request, "Cadastro do paciente atualizado.")
+            return redirect("arquivo_paciente", id=paciente.id)
+    else:
+        form = PacienteForm(instance=paciente)
+    return render(request, "pacientes/form_paciente.html", {"form": form, "paciente": paciente, "edicao": True})
