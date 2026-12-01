@@ -1,156 +1,146 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Gestão{% endblock %}
+{% block title %}Relatórios e Gestão Clínica{% endblock %}
 
 {% block content %}
+<style>
+.gestao-container{max-width:1240px;margin:28px auto;padding:0 18px;color:#20312a}
+.gestao-titulo{display:flex;align-items:center;gap:14px;margin-bottom:22px}
+.gestao-titulo>span{font-size:34px}
+.gestao-titulo h1{margin:0;color:#123f2b;font-size:30px}
+.gestao-titulo p{margin:4px 0 0;color:#68756d}
+.filtro-relatorio{display:flex;align-items:end;flex-wrap:wrap;gap:12px;background:#fff;border:1px solid #e3e7df;border-radius:14px;padding:16px;margin-bottom:18px;box-shadow:0 6px 22px #163d2910}
+.filtro-relatorio label{display:block;font-size:12px;font-weight:700;color:#526257;margin-bottom:5px}
+.filtro-relatorio input{padding:10px;border:1px solid #d6ded5;border-radius:8px;background:#fbfcfa}
+.filtro-relatorio button{background:#164a32;color:white;border:0;border-radius:8px;padding:11px 18px;font-weight:700;cursor:pointer}
+.cards-resumo{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:18px 0}
+.card-resumo{display:flex;align-items:center;gap:14px;background:#fff;border:1px solid #e6e8e1;border-radius:14px;padding:18px;box-shadow:0 7px 22px #163d2910}
+.icone-card{width:46px;height:46px;border-radius:12px;display:grid;place-items:center;font-size:23px;background:#e7f0e8}
+.card-resumo h2{font-size:27px;margin:0;color:#123f2b}
+.card-resumo p{font-size:12px;margin:3px 0 0;color:#66736b}
+.graficos-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin:18px 0}
+.grafico-card,.tabela-card{background:#fff;border:1px solid #e6e8e1;border-radius:14px;padding:18px;box-shadow:0 7px 22px #163d2910;min-width:0}
+.grafico-card h2,.tabela-card h2{font-size:17px;color:#17452f;margin:0 0 16px}
+.grafico-card canvas{max-height:290px}
+.tabela-card{overflow-x:auto}
+.tabela-card table{width:100%;border-collapse:collapse;font-size:13px}
+.tabela-card th,.tabela-card td{text-align:left;padding:11px 9px;border-bottom:1px solid #edf0eb}
+.tabela-card th{color:#5d6c61;background:#f7f9f5}
+.status{display:inline-block;padding:4px 9px;border-radius:20px;background:#e7f0e8;color:#205236;font-weight:700;font-size:11px}
+@media(max-width:850px){.cards-resumo{grid-template-columns:repeat(2,minmax(0,1fr))}.graficos-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.cards-resumo{grid-template-columns:1fr}.gestao-titulo h1{font-size:24px}.card-resumo{padding:14px}}
+</style>
 
 <div class="gestao-container">
-
     <div class="gestao-titulo">
         <span>📊</span>
         <div>
-            <h1>Painel de Gestão</h1>
-            <p>Visão geral do seu consultório</p>
+            <h1>Gestão Clínica</h1>
+            <p>Indicadores de atendimento, produção e acompanhamento de retornos</p>
         </div>
     </div>
 
+    <form method="get" class="filtro-relatorio">
+        <div>
+            <label for="inicio">Data inicial</label>
+            <input type="date" id="inicio" name="inicio" value="{{ data_inicio|date:'Y-m-d' }}">
+        </div>
+        <div>
+            <label for="fim">Data final</label>
+            <input type="date" id="fim" name="fim" value="{{ data_fim|date:'Y-m-d' }}">
+        </div>
+        <button type="submit">Aplicar período</button>
+    </form>
+
     <div class="cards-resumo">
-
         <div class="card-resumo">
-            <div class="icone-card verde">👥</div>
-            <div>
-                <h2>{{ total_pacientes }}</h2>
-                <p>Total de Pacientes</p>
-            </div>
+            <div class="icone-card">👥</div>
+            <div><h2>{{ pacientes_atendidos }}</h2><p>Pacientes atendidos no período</p></div>
         </div>
-
         <div class="card-resumo">
-            <div class="icone-card azul">📅</div>
-            <div>
-                <h2>{{ total_consultas_mes }}</h2>
-                <p>Consultas no Mês</p>
-            </div>
+            <div class="icone-card">🩺</div>
+            <div><h2>{{ total_consultas }}</h2><p>Consultas finalizadas</p></div>
         </div>
-
         <div class="card-resumo">
-            <div class="icone-card roxo">📋</div>
-            <div>
-                <h2>{{ total_agendamentos }}</h2>
-                <p>Agendamentos Futuros</p>
-            </div>
+            <div class="icone-card">📋</div>
+            <div><h2>{{ total_prescricoes }}</h2><p>Prescrições emitidas</p></div>
         </div>
-
         <div class="card-resumo">
-            <div class="icone-card amarelo">❌</div>
-            <div>
-                <h2>{{ total_canceladas }}</h2>
-                <p>Consultas Canceladas</p>
-            </div>
+            <div class="icone-card">🗓️</div>
+            <div><h2>{{ total_agendamentos }}</h2><p>Próximos agendamentos</p></div>
         </div>
+    </div>
 
+    <div class="cards-resumo" style="margin-top:0;">
+        <div class="card-resumo">
+            <div class="icone-card">📁</div>
+            <div><h2>{{ total_pacientes }}</h2><p>Pacientes cadastrados</p></div>
+        </div>
+        <div class="card-resumo">
+            <div class="icone-card">❌</div>
+            <div><h2>{{ total_canceladas }}</h2><p>Agendamentos cancelados no período</p></div>
+        </div>
+        <div class="card-resumo">
+            <div class="icone-card">👩‍⚕️</div>
+            <div><h2>{{ usuarios_ativos }}</h2><p>Usuários ativos</p></div>
+        </div>
     </div>
 
     <div class="graficos-grid">
-
         <div class="grafico-card">
-            <h2>📈 Consultas por Mês</h2>
+            <h2>Consultas finalizadas por mês</h2>
             <canvas id="graficoConsultas"></canvas>
         </div>
-
         <div class="grafico-card">
-            <h2>🏷️ Origem dos Pacientes</h2>
+            <h2>Origem dos pacientes cadastrados</h2>
             <canvas id="graficoOrigem"></canvas>
         </div>
-
     </div>
 
     <div class="tabela-card">
-        <h2>📋 Últimos Agendamentos</h2>
-
+        <h2>🗓️ Próximos atendimentos e retornos</h2>
         <table>
             <thead>
-                <tr>
-                    <th>Data</th>
-                    <th>Hora</th>
-                    <th>Paciente</th>
-                    <th>Status</th>
-                </tr>
+                <tr><th>Data</th><th>Hora</th><th>Paciente</th><th>Tipo de ferida</th><th>Profissional notificado</th><th>Status</th></tr>
             </thead>
-
             <tbody>
-                {% for item in ultimos_agendamentos %}
+                {% for item in proximos_agendamentos %}
                 <tr>
                     <td>{{ item.data|date:"d/m/Y" }}</td>
-                    <td>{{ item.hora|time:"H:i" }}</td>
-                    <td>{{ item.paciente.nome }}</td>
-                    <td>
-                        <span class="status">{{ item.status }}</span>
-                    </td>
+                    <td>{{ item.hora|time:"H:i"|default:"—" }}</td>
+                    <td>{{ item.paciente.nome|default:"Não informado" }}</td>
+                    <td>{{ item.tipo_ferida|default:"—" }}</td>
+                    <td>{{ item.email_profissional|default:"E-mail não cadastrado" }}</td>
+                    <td><span class="status">{{ item.get_status_display }}</span></td>
                 </tr>
                 {% empty %}
-                <tr>
-                    <td colspan="4">Nenhum agendamento encontrado.</td>
-                </tr>
+                <tr><td colspan="6">Nenhum retorno futuro cadastrado.</td></tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
-
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
 <script>
 const origemLabels = {{ origem_labels|safe }};
 const origemValores = {{ origem_valores|safe }};
-
 const mesesLabels = {{ meses_labels|safe }};
 const mesesValores = {{ meses_valores|safe }};
 
 new Chart(document.getElementById("graficoOrigem"), {
-    type: "pie",
-    data: {
-        labels: origemLabels,
-        datasets: [{
-            data: origemValores,
-            backgroundColor: [
-                "#4f9b45",
-                "#2f80ed",
-                "#f2c94c",
-                "#9b51e0",
-                "#eb5757"
-            ]
-        }]
-    },
-    options: {
-        responsive: true,
-        plugins: {
-            legend: {
-                position: "right"
-            }
-        }
-    }
+    type: "doughnut",
+    data: {labels: origemLabels, datasets: [{data: origemValores,
+        backgroundColor: ["#164a32","#c8a646","#6f8c72","#9ba99c","#d9c88f"]}]},
+    options: {responsive:true, plugins:{legend:{position:"bottom"}}}
 });
-
 new Chart(document.getElementById("graficoConsultas"), {
-    type: "line",
-    data: {
-        labels: mesesLabels,
-        datasets: [{
-            label: "Consultas",
-            data: mesesValores,
-            borderColor: "#4f9b45",
-            backgroundColor: "rgba(79,155,69,.15)",
-            tension: .3,
-            fill: true
-        }]
-    },
-    options: {
-        responsive: true
-    }
+    type: "bar",
+    data: {labels: mesesLabels, datasets: [{label:"Consultas",data:mesesValores,
+        backgroundColor:"#c8a646",borderRadius:6}]},
+    options: {responsive:true, plugins:{legend:{display:false}},
+        scales:{y:{beginAtZero:true,ticks:{precision:0}}}}
 });
 </script>
-
-
 {% endblock %}
