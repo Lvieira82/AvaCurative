@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Novo Paciente{% endblock %}
+{% block title %}{% if edicao %}Editar Paciente{% else %}Novo Paciente{% endif %}{% endblock %}
 
 {% block content %}
 
@@ -8,7 +8,7 @@
 
     <div class="form-title">
         <span class="icone">👤+</span>
-        <h1>Cadastrar Paciente</h1>
+        <h1>{% if edicao %}Editar Cadastro do Paciente{% else %}Cadastrar Paciente{% endif %}</h1>
     </div>
 
     <form method="post">
@@ -33,7 +33,7 @@
         {{ form.email }}
 
         <button type="submit">
-            💾 Salvar Paciente
+            {% if edicao %}💾 Salvar Alterações{% else %}💾 Salvar Paciente{% endif %}
         </button>
     </form>
 
