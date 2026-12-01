@@ -16,7 +16,7 @@ from .models import AgendaConsulta
 from .models import Consulta
 from datetime import datetime, timedelta
 from .models import Consulta, AuditoriaConsulta
-from .models import Consulta, AuditoriaConsulta, FotoConsulta, Prescricao
+from .models import Consulta, AuditoriaConsulta, FotoConsulta, Prescricao, RetornoConsulta
 from django.utils import timezone
 from django.contrib import messages
 from .forms import ConsultaForm, PrescricaoForm
@@ -463,8 +463,77 @@ def detalhe_consulta(request, id):
             "pode_editar": pode_editar,
             "prescricoes": consulta.prescricoes_consulta.all(),
             "fotos": consulta.fotos.all(),
+            "retorno": getattr(consulta, "retorno", None),
         }
     )
+
+
+@login_required
+def marcar_retorno(request, id):
+    if request.method != "POST":
+        return redirect("detalhe_consulta", id=id)
+
+    consulta = get_object_or_404(Consulta, id=id)
+
+    if not request.user.email:
+        messages.error(
+            request,
+            "Cadastre um e-mail no seu usuário para receber os avisos de retorno."
+        )
+        return redirect("detalhe_consulta", id=id)
+
+    sem_retorno = request.POST.get("sem_retorno") == "on"
+    data_texto = request.POST.get("data_retorno", "").strip()
+
+    if not sem_retorno:
+        if not data_texto:
+            messages.error(request, "Informe a data do retorno ou marque que não houve agendamento.")
+            return redirect("detalhe_consulta", id=id)
+
+        try:
+            data_retorno = datetime.strptime(data_texto, "%Y-%m-%d").date()
+        except ValueError:
+            messages.error(request, "A data informada é inválida.")
+            return redirect("detalhe_consulta", id=id)
+
+        if data_retorno < timezone.localdate():
+            messages.error(request, "A data do retorno não pode estar no passado.")
+            return redirect("detalhe_consulta", id=id)
+    else:
+        data_retorno = None
+
+    retorno, criado = RetornoConsulta.objects.get_or_create(
+        consulta=consulta,
+        defaults={
+            "profissional": request.user,
+            "data_retorno": data_retorno,
+            "retorno_agendado": not sem_retorno,
+        }
+    )
+
+    retorno.profissional = request.user
+    retorno.data_retorno = data_retorno
+    retorno.retorno_agendado = not sem_retorno
+
+    # Ao alterar o retorno, os lembretes referentes à data anterior
+    # são reiniciados para que a nova data receba os avisos corretos.
+    retorno.email_vespera_enviado_em = None
+    retorno.email_dia_enviado_em = None
+    retorno.email_48h_enviado_em = None
+    retorno.save()
+
+    if sem_retorno:
+        messages.success(
+            request,
+            "Registro salvo: não foi agendado retorno. A profissional receberá o informativo após 48 horas."
+        )
+    else:
+        messages.success(
+            request,
+            f"Retorno marcado para {data_retorno.strftime('%d/%m/%Y')}. Os avisos serão enviados às 20h da véspera e às 08h do dia."
+        )
+
+    return redirect("detalhe_consulta", id=id)
 
 @login_required
 def imprimir_consulta(request, id):
