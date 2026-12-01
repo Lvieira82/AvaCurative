@@ -1261,3 +1261,57 @@ body{background:var(--ava-cream);color:var(--ava-ink);}
 @media(prefers-reduced-motion:reduce){
     .login-submit,.home-action,.topbar nav a{transition:none;}
 }
+
+
+/* =========================================================
+   AVA — elementos de saúde na tela de acesso
+   Complemento visual isolado; não altera autenticação.
+========================================================= */
+body:has(.login-shell){
+    background:
+        radial-gradient(ellipse at 8% 24%,rgba(200,166,83,.075),transparent 24%),
+        radial-gradient(ellipse at 92% 78%,rgba(16,63,43,.055),transparent 25%),
+        var(--ava-cream);
+}
+body:has(.login-shell) .container{position:relative;isolation:isolate;}
+body:has(.login-shell) .container:before,
+body:has(.login-shell) .container:after{
+    content:"";position:fixed;z-index:-1;pointer-events:none;opacity:.22;
+    width:210px;height:210px;border:1px solid rgba(200,166,83,.38);
+    border-radius:48% 52% 44% 56%;transform:rotate(35deg);
+}
+body:has(.login-shell) .container:before{left:-115px;top:23%;box-shadow:22px 22px 0 -1px rgba(200,166,83,.08),44px 44px 0 -1px rgba(200,166,83,.06);}
+body:has(.login-shell) .container:after{right:-125px;bottom:9%;transform:rotate(-28deg);}
+
+.login-panel{justify-content:flex-start;}
+.login-health-values{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:0;margin-top:24px;padding-top:20px;
+    border-top:1px solid #eee9df;
+}
+.login-health-values article{
+    min-width:0;display:flex;flex-direction:column;align-items:center;
+    justify-content:flex-start;text-align:center;padding:0 8px;
+}
+.login-health-values article+article{border-left:1px solid #e8dfce;}
+.health-value-icon{
+    display:grid;place-items:center;width:42px;height:42px;margin-bottom:8px;
+    color:#b78d35;font-size:28px;line-height:1;
+}
+.login-health-values article:nth-child(even) .health-value-icon{color:#145237;}
+.login-health-values strong,.login-health-values small{
+    display:block;color:#183d2b;font-size:11px;line-height:1.35;
+}
+.login-health-values small{font-weight:600;}
+@media(max-width:850px){
+    .login-health-values{margin-top:20px;}
+    body:has(.login-shell) .container:before,
+    body:has(.login-shell) .container:after{display:none;}
+}
+@media(max-width:520px){
+    .login-health-values{grid-template-columns:repeat(2,minmax(0,1fr));row-gap:18px;}
+    .login-health-values article:nth-child(3){border-left:0;}
+    .login-health-values article:nth-child(3),
+    .login-health-values article:nth-child(4){padding-top:12px;border-top:1px solid #eee9df;}
+    .login-health-values strong,.login-health-values small{font-size:12px;}
+}
