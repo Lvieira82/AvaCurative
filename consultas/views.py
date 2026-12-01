@@ -280,37 +280,46 @@ def editar_consulta(request, id):
     consulta = get_object_or_404(Consulta, id=id)
 
     if not consulta.pode_editar():
-        messages.error(
-            request,
-            "Esta consulta não pode mais ser editada."
-        )
+        messages.error(request, "Esta consulta não pode mais ser editada.")
         return redirect("detalhe_consulta", id=consulta.id)
 
     if request.method == "POST":
         consulta_antiga = Consulta.objects.get(id=consulta.id)
-
-        form = ConsultaForm(
-            request.POST,
-            request.FILES,
-            instance=consulta
-        )
-
+        form = ConsultaForm(request.POST, request.FILES, instance=consulta)
         fotos_novas = request.FILES.getlist("fotos")
         total_atual = consulta.fotos.count()
 
-        if total_atual + len(fotos_novas) > 6:
-            messages.error(
-                request,
-                "A consulta pode ter no máximo 6 fotos."
-            )
+        data_retorno = (request.POST.get("data_retorno") or "").strip()
+        hora_retorno = (request.POST.get("hora_retorno") or "").strip()
+        tipo_ferida = (request.POST.get("tipo_ferida") or "").strip()
+
+        retorno_data = None
+        retorno_hora = None
+        erro_retorno = None
+
+        if data_retorno or hora_retorno or tipo_ferida:
+            if not (data_retorno and hora_retorno and tipo_ferida):
+                erro_retorno = (
+                    "Para agendar o retorno, informe data, horário e tipo de ferida."
+                )
+            else:
+                try:
+                    retorno_data = datetime.strptime(data_retorno, "%Y-%m-%d").date()
+                    retorno_hora = datetime.strptime(hora_retorno, "%H:%M").time()
+                    if retorno_data <= timezone.localdate():
+                        erro_retorno = "A data do retorno deve ser posterior a hoje."
+                except ValueError:
+                    erro_retorno = "Data ou horário do retorno inválido."
+
+        if len(fotos_novas) + total_atual > 6:
+            messages.error(request, "A consulta pode ter no máximo 6 fotos.")
             return redirect("editar_consulta", id=consulta.id)
 
-        if form.is_valid():
+        if erro_retorno:
+            messages.error(request, erro_retorno)
+        elif form.is_valid():
             consulta_atualizada = form.save(commit=False)
-            consulta_atualizada.descricao = (
-                consulta_atualizada.anamnese or ""
-            )
-
+            consulta_atualizada.descricao = consulta_atualizada.anamnese or ""
             consulta_atualizada.status = "DEFINITIVA"
             consulta_atualizada.finalizada_em = timezone.now()
             consulta_atualizada.finalizada_por = request.user
@@ -331,23 +340,34 @@ def editar_consulta(request, id):
                 diabetes_novo=consulta_atualizada.diabetes,
                 hipertensao_anterior=consulta_antiga.hipertensao,
                 hipertensao_novo=consulta_atualizada.hipertensao,
-                doenca_cronica_anterior=(
-                    consulta_antiga.doenca_cronica
-                ),
-                doenca_cronica_novo=(
-                    consulta_atualizada.doenca_cronica
-                ),
+                doenca_cronica_anterior=consulta_antiga.doenca_cronica,
+                doenca_cronica_novo=consulta_atualizada.doenca_cronica,
             )
 
-            messages.success(
-                request,
-                "Consulta salva definitivamente com sucesso."
-            )
+            if retorno_data and retorno_hora and tipo_ferida:
+                AgendaConsulta.objects.update_or_create(
+                    consulta_origem=consulta_atualizada,
+                    defaults={
+                        "paciente": consulta_atualizada.paciente,
+                        "data": retorno_data,
+                        "hora": retorno_hora,
+                        "tipo_ferida": tipo_ferida,
+                        "email_profissional": request.user.email or "",
+                        "observacao": "Retorno agendado ao finalizar consulta.",
+                        "status": "AGENDADA",
+                        "lembrete_vespera_enviado": False,
+                        "lembrete_dia_enviado": False,
+                    }
+                )
+                if not request.user.email:
+                    messages.warning(
+                        request,
+                        "Retorno agendado, mas o usuário profissional não possui e-mail cadastrado. "
+                        "Cadastre um e-mail para receber os lembretes."
+                    )
 
-            return redirect(
-                "detalhe_consulta",
-                id=consulta_atualizada.id
-            )
+            messages.success(request, "Consulta salva definitivamente com sucesso.")
+            return redirect("detalhe_consulta", id=consulta_atualizada.id)
 
     else:
         form = ConsultaForm(instance=consulta)
@@ -361,6 +381,7 @@ def editar_consulta(request, id):
             "paciente": consulta.paciente,
             "editando": True,
             "pode_editar": consulta.pode_editar(),
+            "email_profissional": request.user.email,
         }
     )
 
