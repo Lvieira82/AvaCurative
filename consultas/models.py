@@ -98,13 +98,6 @@ class AgendaConsulta(models.Model):
 
     class Meta:
         ordering = ["data", "hora"]
-        constraints = [
-            models.UniqueConstraint(
-                fields=["data", "hora"],
-                condition=~models.Q(status="CANCELADA"),
-                name="uniq_agenda_data_hora_ativa",
-            )
-        ]
 
     def __str__(self):
         return f"{self.data} {self.hora} - {self.status}"
