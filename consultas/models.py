@@ -1,10 +1,8 @@
 from django.db import models
-from django.db import models
-from django.utils import timezone
-from pacientes.models import Paciente
-from django.db import models
 from django.utils import timezone
 from django.contrib.auth.models import User
+
+from pacientes.models import Paciente
 
 class Consulta(models.Model):
 
@@ -182,9 +180,10 @@ class AgendaConsulta(models.Model):
 
     criado_em = models.DateTimeField(auto_now_add=True)
 
-class Meta:
-    ordering = ["data", "hora"]
-    unique_together = ("data", "hora")
+    class Meta:
+        ordering = ["data", "hora"]
+        unique_together = (("data", "hora"),)
+
     def __str__(self):
         return f"{self.data} {self.hora} - {self.status}"
     
