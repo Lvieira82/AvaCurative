@@ -1,56 +1,68 @@
 document.addEventListener("DOMContentLoaded", function () {
-
     const inputBusca = document.getElementById("buscaPaciente");
     const resultado = document.getElementById("resultadoAutocomplete");
 
-    if (inputBusca && resultado) {
+    if (!inputBusca || !resultado) return;
 
-        inputBusca.addEventListener("input", function () {
+    let temporizadorBusca = null;
+    let requisicaoAtual = null;
 
-            const termo = inputBusca.value.trim();
+    inputBusca.addEventListener("input", function () {
+        const termo = inputBusca.value.trim();
+        window.clearTimeout(temporizadorBusca);
 
-            if (termo.length < 2) {
-                resultado.innerHTML = "";
-                return;
-            }
+        if (requisicaoAtual) requisicaoAtual.abort();
 
-            fetch(`/pacientes/autocomplete/?q=${encodeURIComponent(termo)}`)
-                .then(response => response.json())
-                .then(data => {
+        if (termo.length < 2) {
+            resultado.replaceChildren();
+            return;
+        }
 
-                    resultado.innerHTML = "";
+        temporizadorBusca = window.setTimeout(async function () {
+            requisicaoAtual = new AbortController();
 
-                    if (data.length === 0) {
-                        resultado.innerHTML = `
-                            <div class="autocomplete-vazio">
-                                Nenhum paciente encontrado.
-                            </div>
-                        `;
-                        return;
-                    }
+            try {
+                const resposta = await fetch(
+                    `/pacientes/autocomplete/?q=${encodeURIComponent(termo)}`,
+                    { signal: requisicaoAtual.signal }
+                );
 
-                    data.forEach(function (paciente) {
+                if (!resposta.ok) throw new Error("Falha ao buscar pacientes.");
 
-                        const item = document.createElement("a");
+                const pacientes = await resposta.json();
+                resultado.replaceChildren();
 
-                        item.href = paciente.url;
-                        item.classList.add("autocomplete-item");
+                if (pacientes.length === 0) {
+                    const vazio = document.createElement("div");
+                    vazio.className = "autocomplete-vazio";
+                    vazio.textContent = "Nenhum paciente encontrado.";
+                    resultado.appendChild(vazio);
+                    return;
+                }
 
-                        item.innerHTML = `
-                            <strong>${paciente.nome}</strong>
-                            <span>Nascimento: ${paciente.data_nascimento || ""}</span>
-                        `;
+                pacientes.forEach(function (paciente) {
+                    const item = document.createElement("a");
+                    item.href = paciente.url;
+                    item.className = "autocomplete-item";
 
-                        resultado.appendChild(item);
-                    });
-                })
-                .catch(error => {
-                    console.error("Erro no autocomplete:", error);
+                    const nome = document.createElement("strong");
+                    nome.textContent = paciente.nome;
+
+                    const nascimento = document.createElement("span");
+                    nascimento.textContent = "Nascimento: " + (paciente.data_nascimento || "");
+
+                    item.append(nome, nascimento);
+                    resultado.appendChild(item);
                 });
-        });
-    }
-
+            } catch (erro) {
+                if (erro.name !== "AbortError") {
+                    console.error("Erro no autocomplete:", erro);
+                }
+            }
+        }, 250);
+    });
 });
+
 document.addEventListener("DOMContentLoaded", function () {
 
     const tipoBloqueio = document.getElementById("tipoBloqueio");
