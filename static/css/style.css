@@ -1315,3 +1315,83 @@ body:has(.login-shell) .container:after{right:-125px;bottom:9%;transform:rotate(
     .login-health-values article:nth-child(4){padding-top:12px;border-top:1px solid #eee9df;}
     .login-health-values strong,.login-health-values small{font-size:12px;}
 }
+
+
+/* =========================================================
+   LOGIN AVA — composição institucional com botões e marca d'água
+========================================================= */
+body:has(.login-shell){background:#faf7ef;}
+body:has(.login-shell) .topbar{min-height:80px;}
+body:has(.login-shell) .container{width:100%;max-width:none;margin:0 auto;padding:34px clamp(14px,3vw,42px) 48px;position:relative;isolation:isolate;}
+body:has(.login-shell) .container:before,
+body:has(.login-shell) .container:after{
+    content:"";position:fixed;z-index:-1;pointer-events:none;
+    width:300px;height:340px;background-image:url("../img/folhas_topo.png");
+    background-repeat:no-repeat;background-position:center;background-size:contain;
+    opacity:.105;filter:sepia(.45) saturate(.7);
+}
+body:has(.login-shell) .container:before{left:-42px;top:90px;transform:rotate(-18deg);}
+body:has(.login-shell) .container:after{right:-45px;bottom:-25px;transform:rotate(155deg);}
+.login-shell{width:min(100%,1080px);min-height:0;margin:0 auto;border-radius:26px;}
+.login-showcase{min-height:680px;}
+.login-panel{justify-content:flex-start;gap:0;padding:clamp(28px,3.8vw,48px);}
+.login-panel-heading{margin-bottom:18px;}
+.login-panel-icon{margin-bottom:16px;}
+.login-form{gap:8px;margin-top:2px;}
+.login-form input{height:48px;}
+.login-submit{height:50px;margin-top:10px;}
+.login-register{margin-top:17px;}
+.login-security{margin-top:22px;padding-top:14px;}
+.login-health-values{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;
+    margin-top:18px;padding:0;border:0;
+}
+.health-value-card{
+    min-width:0;min-height:88px;padding:8px 5px 9px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    border:1px solid #e9e1d1;border-radius:12px;background:#fffdf9;
+    color:#163e2c;cursor:pointer;box-shadow:0 4px 12px rgba(32,54,39,.07);
+    transition:transform .18s ease,border-color .18s ease,background .18s ease,box-shadow .18s ease;
+}
+.health-value-card:hover{transform:translateY(-2px);border-color:#c9a650;box-shadow:0 7px 16px rgba(32,54,39,.11);}
+.health-value-card.is-active{border-color:#c9a650;background:#fff8e9;box-shadow:0 0 0 1px rgba(201,166,80,.18);}
+.health-value-icon{height:34px;width:36px;margin:0 0 4px;font-size:27px;color:#bd8a24;}
+.health-value-card:nth-child(even) .health-value-icon{color:#145237;}
+.health-value-card strong,.health-value-card small{display:block;color:#173e2c;font-size:10px;line-height:1.25;font-weight:750;}
+.health-value-card small{font-weight:650;}
+.health-value-detail{
+    margin-top:10px;padding:10px 13px 11px;border-left:3px solid #c8a653;
+    border-radius:0 9px 9px 0;background:#faf7ef;min-height:66px;
+}
+.health-value-detail strong,.institutional-detail strong{display:block;color:#17452f;font-size:12px;margin-bottom:3px;}
+.health-value-detail p,.institutional-detail p{color:#59665d;font-size:11px;line-height:1.45;margin:0;}
+.login-institutional-links{
+    display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;
+    padding-top:11px;border-top:1px solid #e8dfce;
+}
+.login-institutional-links button{
+    display:flex;justify-content:center;align-items:center;gap:7px;
+    padding:7px 4px;background:transparent;color:#17452f;
+    border-radius:0;font-size:12px;font-weight:800;text-decoration:underline;
+}
+.login-institutional-links button+button{border-left:1px solid #d8c9a8;}
+.login-institutional-links button span{color:#a98232;font-size:17px;}
+.login-institutional-links button:hover,
+.login-institutional-links button.is-active{background:#f7f0df;color:#0c3523;}
+.institutional-detail{margin-top:8px;padding:10px 13px;background:#f4efe3;border-radius:9px;}
+.institutional-detail[hidden]{display:none;}
+@media(max-width:850px){
+    body:has(.login-shell) .container{padding:22px 16px 35px;}
+    .login-showcase{min-height:430px;}
+    .login-panel{padding:30px;}
+    body:has(.login-shell) .container:before,
+    body:has(.login-shell) .container:after{width:200px;height:230px;opacity:.07;}
+}
+@media(max-width:520px){
+    .login-shell{border-radius:18px;}
+    .login-showcase{min-height:390px;}
+    .login-panel{padding:25px 20px;}
+    .login-health-values{grid-template-columns:repeat(2,minmax(0,1fr));}
+    .health-value-card{min-height:84px;}
+    .login-institutional-links button{font-size:11px;}
+}
