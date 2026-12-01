@@ -72,12 +72,12 @@
                 <strong>Acompanhamento</strong><small>contínuo</small>
             </button>
             <button class="health-value-card" type="button" data-health="safety" aria-expanded="false">
-                <span class="health-value-icon" aria-hidden="true">♢</span>
+                <span class="health-value-icon" aria-hidden="true"><svg viewBox="0 0 48 48" focusable="false"><path d="M24 5 39 11v11c0 10-6.2 17-15 21C15.2 39 9 32 9 22V11L24 5Z" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linejoin="round"/><path d="m17 23 5 5 10-11" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
                 <strong>Segurança</strong><small>do paciente</small>
             </button>
         </section>
 
-        <div class="health-value-detail" id="health-value-detail" aria-live="polite">
+        <div class="health-value-detail" id="health-value-detail" aria-live="polite" hidden>
             <strong id="health-detail-title">Cuidado humanizado</strong>
             <p id="health-detail-text">Acolher cada pessoa com respeito, escuta e atenção individualizada, reconhecendo sua história e suas necessidades. Este princípio traduz a missão da Ava Curativos.</p>
         </div>
@@ -142,6 +142,7 @@
             if (!item) return;
             detailTitle.textContent = item.title;
             detailText.textContent = item.text;
+            document.getElementById("health-value-detail").hidden = false;
             document.querySelectorAll("[data-health]").forEach(function (other) {
                 const active = other === button;
                 other.classList.toggle("is-active", active);
