@@ -1395,3 +1395,28 @@ body:has(.login-shell) .container:after{right:-45px;bottom:-25px;transform:rotat
     .health-value-card{min-height:84px;}
     .login-institutional-links button{font-size:11px;}
 }
+
+
+/* Painel de gestão — indicadores adicionais */
+.gestao-container .cards-resumo{grid-template-columns:repeat(4,minmax(0,1fr));}
+.gestao-container .card-resumo{min-width:0;min-height:112px;}
+.gestao-container .card-resumo>div:last-child{min-width:0;}
+.gestao-container .indicador-texto{font-size:23px;line-height:1.15;overflow-wrap:anywhere;}
+.gestao-container .indicador-nome{font-size:19px;line-height:1.2;overflow-wrap:anywhere;}
+.gestao-container .card-destaque-paciente{grid-column:span 2;}
+.gestao-container .grafico-card{min-height:360px;}
+.gestao-container .grafico-card canvas{width:100%!important;height:285px!important;}
+.gestao-container .tabela-responsiva{width:100%;overflow-x:auto;}
+.health-value-icon svg{display:block;width:31px;height:31px;}
+@media(max-width:1050px){
+    .gestao-container .cards-resumo{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:600px){
+    .gestao-container{padding:20px 12px;}
+    .gestao-container .cards-resumo{grid-template-columns:1fr;}
+    .gestao-container .card-destaque-paciente{grid-column:auto;}
+    .gestao-container .graficos-grid{grid-template-columns:1fr;}
+    .gestao-container .grafico-card{min-height:320px;padding:16px;}
+    .gestao-container .grafico-card canvas{height:245px!important;}
+    .gestao-container .gestao-titulo h1{font-size:27px;}
+}
