@@ -2,10 +2,10 @@ from datetime import datetime, time, timedelta
 
 from django.conf import settings
 from django.core.management.base import BaseCommand
-from django.core.mail import send_mail
+from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
-from consultas.models import RetornoConsulta
+from consultas.models import RetornoConsulta, SuspensaoAvisoPaciente
 
 
 class Command(BaseCommand):
@@ -26,6 +26,8 @@ class Command(BaseCommand):
             paciente = consulta.paciente
 
             if not profissional.email or not paciente:
+                continue
+            if SuspensaoAvisoPaciente.objects.filter(profissional=profissional, paciente=paciente, ativo=True).exists():
                 continue
 
             nome_profissional = profissional.get_username()
@@ -114,13 +116,23 @@ class Command(BaseCommand):
                 "AVA Curativos - Cuidado humanizado e seguro!"
             )
             try:
-                resultado = send_mail(
-                    assunto,
-                    mensagem,
-                    settings.DEFAULT_FROM_EMAIL,
-                    [profissional.email],
-                    fail_silently=False,
+                url_suspensao = (
+                    getattr(settings, "SITE_URL", "https://avacurativos.com.br").rstrip("/")
+                    + f"/avisos/paciente/{paciente.id}/suspender/"
                 )
+                html = (
+                    "<div style='font-family:Arial,sans-serif;color:#24372c;line-height:1.6'>"
+                    "<h2 style='color:#16452f'>AVA Curativos</h2>"
+                    + "<p>" + mensagem.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace(chr(10), "<br>") + "</p>"
+                    + "<p style='margin-top:24px'><a href='" + url_suspensao + "' "
+                    + "style='display:inline-block;background:#c8a653;color:#173c2b;padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:bold'>"
+                    + "Deseja suspender avisos deste paciente?</a></p>"
+                    + "<p style='font-size:12px;color:#66756b'>A suspensão será aplicada somente a este paciente para o seu usuário e exigirá confirmação no AVA.</p>"
+                    + "<p>AVA Curativos - Cuidado humanizado e seguro!</p></div>"
+                )
+                email = EmailMultiAlternatives(assunto, mensagem, settings.DEFAULT_FROM_EMAIL, [profissional.email])
+                email.attach_alternative(html, "text/html")
+                resultado = email.send(fail_silently=False)
                 if resultado:
                     setattr(retorno, campo, timezone.now())
                     retorno.save(update_fields=[campo])
