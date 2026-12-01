@@ -858,3 +858,29 @@ def autosave_consulta(request, id):
             consulta.atualizada_em
         ).strftime("%H:%M:%S"),
     })
+
+@login_required
+def suspender_avisos_paciente(request, id):
+    from .models import SuspensaoAvisoPaciente
+    paciente = get_object_or_404(Paciente, id=id)
+    if request.method == "POST":
+        suspensao, _ = SuspensaoAvisoPaciente.objects.get_or_create(
+            profissional=request.user, paciente=paciente
+        )
+        suspensao.ativo = True
+        suspensao.save(update_fields=["ativo", "suspenso_em"] if not _ else ["ativo"])
+        messages.success(request, f"Os avisos de {paciente.nome} foram suspensos para seu usuário.")
+        return redirect("arquivo_paciente", id=paciente.id)
+    return render(request, "consultas/confirmar_suspensao.html", {"paciente": paciente})
+
+
+@login_required
+def reativar_avisos_paciente(request, id):
+    from .models import SuspensaoAvisoPaciente
+    paciente = get_object_or_404(Paciente, id=id)
+    if request.method == "POST":
+        SuspensaoAvisoPaciente.objects.filter(
+            profissional=request.user, paciente=paciente
+        ).update(ativo=False)
+        messages.success(request, f"Os avisos de {paciente.nome} foram reativados.")
+    return redirect("arquivo_paciente", id=paciente.id)
