@@ -4,6 +4,39 @@
 {% block title %}Acesso | Ava Curativos{% endblock %}
 
 {% block content %}
+<style>
+/* Missão, visão e valores: o conteúdo abre no mesmo cartão do botão. */
+.login-showcase .login-benefits{display:block;width:100%;margin-top:30px;}
+.login-showcase .login-institutional-links{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;
+    width:100%;margin:0;padding:12px 0 0;border-top:1px solid rgba(224,198,139,.65);
+}
+.login-showcase .institutional-item{min-width:0;display:flex;flex-direction:column;align-items:stretch;}
+.login-showcase .login-institutional-links .institutional-item>button{
+    width:100%;min-height:44px;display:flex;justify-content:center;align-items:center;gap:7px;
+    padding:9px 7px;border:1px solid rgba(224,198,139,.48);border-radius:9px;
+    background:rgba(255,255,255,.07);color:#fff;font-size:12px;font-weight:800;
+    text-decoration:none;cursor:pointer;
+}
+.login-showcase .login-institutional-links .institutional-item>button span{color:#e4c77e;}
+.login-showcase .login-institutional-links .institutional-item>button:hover,
+.login-showcase .login-institutional-links .institutional-item>button.is-active{
+    background:#f8f1df;color:#16442f;border-color:#c8a653;
+}
+.login-showcase .institutional-detail{
+    flex:1;margin-top:8px;padding:11px 10px;border:1px solid rgba(224,198,139,.48);
+    border-radius:9px;background:rgba(250,247,239,.97);text-align:left;
+}
+.login-showcase .institutional-detail[hidden]{display:none!important;}
+.login-showcase .institutional-detail strong{display:block;margin-bottom:5px;color:#17452f;font-size:12px;}
+.login-showcase .institutional-detail p{margin:0;color:#46564b;font-size:11px;line-height:1.5;}
+@media(max-width:520px){
+    .login-showcase .login-institutional-links{grid-template-columns:1fr;gap:8px;}
+    .login-showcase .login-institutional-links .institutional-item>button{justify-content:flex-start;padding:10px 12px;}
+    .login-showcase .institutional-detail{margin-top:6px;padding:10px 12px;}
+}
+</style>
+
 <section class="login-shell" aria-label="Acesso à plataforma Ava Curativos">
     <div class="login-showcase">
         <div class="login-showcase-top">
@@ -20,11 +53,29 @@
         </div>
 
         <div class="login-benefits">
-            <nav class="login-institutional-links" aria-label="Identidade institucional">
-                <button type="button" data-institutional="mission"><span aria-hidden="true">◎</span> Missão</button>
-                <button type="button" data-institutional="vision"><span aria-hidden="true">◉</span> Visão</button>
-                <button type="button" data-institutional="values"><span aria-hidden="true">◇</span> Valores</button>
-            </nav>
+            <div class="login-institutional-links" aria-label="Missão, visão e valores">
+                <section class="institutional-item">
+                    <button type="button" data-institutional="mission" aria-expanded="false"><span aria-hidden="true">◎</span> Missão</button>
+                    <div class="institutional-detail" hidden>
+                        <strong>Nossa missão</strong>
+                        <p>Oferecer cuidado especializado em feridas e curativos com acolhimento, conhecimento técnico e acompanhamento individualizado, promovendo saúde, dignidade e melhor qualidade de vida.</p>
+                    </div>
+                </section>
+                <section class="institutional-item">
+                    <button type="button" data-institutional="vision" aria-expanded="false"><span aria-hidden="true">◉</span> Visão</button>
+                    <div class="institutional-detail" hidden>
+                        <strong>Nossa visão</strong>
+                        <p>Ser reconhecida pela excelência na assistência em feridas e curativos, pela organização do cuidado e pela relação de confiança construída com cada paciente.</p>
+                    </div>
+                </section>
+                <section class="institutional-item">
+                    <button type="button" data-institutional="values" aria-expanded="false"><span aria-hidden="true">◇</span> Valores</button>
+                    <div class="institutional-detail" hidden>
+                        <strong>Nossos valores</strong>
+                        <p>Humanização, ética, respeito, responsabilidade, segurança do paciente, atualização profissional, prevenção e compromisso com a qualidade da assistência.</p>
+                    </div>
+                </section>
+            </div>
         </div>
         <span class="login-showcase-watermark" aria-hidden="true">AVA</span>
     </div>
@@ -83,11 +134,7 @@
             <p id="health-detail-text">Acolher cada pessoa com respeito, escuta e atenção individualizada, reconhecendo sua história e suas necessidades. Este princípio traduz a missão da Ava Curativos.</p>
         </div>
 
-        
-        <div class="institutional-detail" id="institutional-detail" aria-live="polite" hidden>
-            <strong id="institutional-title"></strong>
-            <p id="institutional-text"></p>
-        </div>
+
     </div>
 </section>
 
@@ -129,9 +176,7 @@
 
     const detailTitle = document.getElementById("health-detail-title");
     const detailText = document.getElementById("health-detail-text");
-    const institutionalPanel = document.getElementById("institutional-detail");
-    const institutionalTitle = document.getElementById("institutional-title");
-    const institutionalText = document.getElementById("institutional-text");
+
 
     document.querySelectorAll("[data-health]").forEach(function (button) {
         button.addEventListener("click", function () {
@@ -145,20 +190,30 @@
                 other.classList.toggle("is-active", active);
                 other.setAttribute("aria-expanded", active ? "true" : "false");
             });
-            institutionalPanel.hidden = true;
+
         });
     });
 
     document.querySelectorAll("[data-institutional]").forEach(function (button) {
         button.addEventListener("click", function () {
-            const item = institutionalContent[button.dataset.institutional];
-            if (!item) return;
-            institutionalTitle.textContent = item.title;
-            institutionalText.textContent = item.text;
-            institutionalPanel.hidden = false;
-            document.querySelectorAll("[data-institutional]").forEach(function (other) {
-                other.classList.toggle("is-active", other === button);
+            const card = button.closest(".institutional-item");
+            const detail = card ? card.querySelector(".institutional-detail") : null;
+            if (!detail) return;
+
+            const willOpen = detail.hidden;
+            document.querySelectorAll(".institutional-item .institutional-detail").forEach(function (panel) {
+                panel.hidden = true;
             });
+            document.querySelectorAll("[data-institutional]").forEach(function (other) {
+                other.classList.remove("is-active");
+                other.setAttribute("aria-expanded", "false");
+            });
+
+            if (willOpen) {
+                detail.hidden = false;
+                button.classList.add("is-active");
+                button.setAttribute("aria-expanded", "true");
+            }
         });
     });
 })();
