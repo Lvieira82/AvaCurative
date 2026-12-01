@@ -25,7 +25,7 @@ def painel_gestao(request):
         data_inicio = inicio_padrao
 
     try:
-        data_fim = timezone.datetime.strptime(
+        data_fim = datetime.strptime(
             request.GET.get("fim", hoje.isoformat()), "%Y-%m-%d"
         ).date()
     except (TypeError, ValueError):
