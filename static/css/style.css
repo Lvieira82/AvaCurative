@@ -1420,3 +1420,55 @@ body:has(.login-shell) .container:after{right:-45px;bottom:-25px;transform:rotat
     .gestao-container .grafico-card canvas{height:245px!important;}
     .gestao-container .gestao-titulo h1{font-size:27px;}
 }
+
+
+/* AVA — identidade visual: ramo botânico e grafismos dourados em toda a página */
+body:has(.login-shell){
+    position:relative;
+    background-color:#faf7ef;
+    background-image:
+      radial-gradient(circle at 7% 18%,rgba(194,157,70,.075) 0 2px,transparent 3px),
+      radial-gradient(circle at 91% 74%,rgba(194,157,70,.07) 0 2px,transparent 3px),
+      radial-gradient(ellipse at 50% 50%,rgba(255,255,255,.42),transparent 72%);
+    background-attachment:fixed;
+}
+body:has(.login-shell)::before,
+body:has(.login-shell)::after{
+    content:"";
+    position:fixed;
+    z-index:0;
+    pointer-events:none;
+    width:clamp(170px,22vw,330px);
+    height:clamp(210px,30vw,390px);
+    background-repeat:no-repeat;
+    background-position:center;
+    background-size:contain;
+    opacity:.22;
+}
+body:has(.login-shell)::before{
+    left:-28px;top:13vh;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 340' fill='none'%3E%3Cpath d='M24 315C82 245 119 167 218 24' stroke='%23b99445' stroke-width='2' opacity='.62'/%3E%3Cg stroke='%23b99445' stroke-width='1.7' fill='%23d9c58d' fill-opacity='.12'%3E%3Cpath d='M62 267C22 259 18 225 24 210c28 2 48 23 38 57Z'/%3E%3Cpath d='M82 234c-3-37 23-55 43-55 8 26-10 51-43 55Z'/%3E%3Cpath d='M112 187c-39-7-48-36-40-56 28 5 48 26 40 56Z'/%3E%3Cpath d='M137 151c2-37 29-52 49-50 5 27-15 50-49 50Z'/%3E%3Cpath d='M164 106c-34-12-39-42-28-60 27 9 43 32 28 60Z'/%3E%3Cpath d='M188 69c8-32 33-41 51-34-1 24-21 42-51 34Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+body:has(.login-shell)::after{
+    right:-30px;bottom:-5vh;transform:rotate(180deg);
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 340' fill='none'%3E%3Cpath d='M24 315C82 245 119 167 218 24' stroke='%23b99445' stroke-width='2' opacity='.62'/%3E%3Cg stroke='%23b99445' stroke-width='1.7' fill='%23d9c58d' fill-opacity='.12'%3E%3Cpath d='M62 267C22 259 18 225 24 210c28 2 48 23 38 57Z'/%3E%3Cpath d='M82 234c-3-37 23-55 43-55 8 26-10 51-43 55Z'/%3E%3Cpath d='M112 187c-39-7-48-36-40-56 28 5 48 26 40 56Z'/%3E%3Cpath d='M137 151c2-37 29-52 49-50 5 27-15 50-49 50Z'/%3E%3Cpath d='M164 106c-34-12-39-42-28-60 27 9 43 32 28 60Z'/%3E%3Cpath d='M188 69c8-32 33-41 51-34-1 24-21 42-51 34Z'/%3E%3C/g%3E%3C/svg%3E");
+}
+body:has(.login-shell) .container{z-index:1;}
+body:has(.login-shell) .login-shell{position:relative;z-index:2;}
+body:has(.login-shell) .login-showcase::after{
+    content:"";
+    position:absolute;inset:0;pointer-events:none;opacity:.18;
+    background-image:
+      radial-gradient(circle at 84% 18%,transparent 0 72px,rgba(218,190,119,.55) 73px 74px,transparent 75px),
+      radial-gradient(circle at 92% 85%,transparent 0 155px,rgba(218,190,119,.5) 156px 157px,transparent 158px),
+      radial-gradient(circle at 8% 92%,rgba(218,190,119,.22) 0 1px,transparent 2px);
+    background-size:100% 100%;
+}
+.health-value-icon svg{width:34px;height:34px;overflow:visible;}
+@media(max-width:850px){
+    body:has(.login-shell)::before,body:has(.login-shell)::after{opacity:.13;width:150px;height:190px;}
+}
+@media(max-width:520px){
+    body:has(.login-shell)::before{left:-55px;top:12vh;}
+    body:has(.login-shell)::after{right:-55px;bottom:0;}
+}
