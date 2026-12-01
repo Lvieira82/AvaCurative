@@ -1,47 +1,31 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}
-Início
-{% endblock %}
+{% block title %}Início | Ava Curativos{% endblock %}
 
 {% block content %}
-
-<section class="home-hero">
-
-    <div class="home-texto">
-
-        <h1>Ava Curativos</h1>
-
-        <h2>Especialista em Feridas e Curativos</h2>
-
-        <p>
-            Gestão de pacientes, consultas,
-            evolução clínica, agenda e prontuários.
-        </p>
-
-        <div class="actions">
-
-            <a href="{% url 'cadastrar_paciente' %}" class="btn">
-                Novo Paciente
-            </a>
-
-            <a href="{% url 'buscar_paciente' %}" class="btn secundario">
-                Buscar Paciente
-            </a>
-
-            <a href="{% url 'agenda' %}" class="btn agenda-btn">
-                Agenda
-            </a>
-
+<section class="home-dashboard-hero">
+    <div class="home-dashboard-copy">
+        <span class="home-kicker">GESTÃO CLÍNICA INTEGRADA</span>
+        <h1>Cuidado organizado.<br><em>Assistência fortalecida.</em></h1>
+        <p>Gerencie pacientes, consultas, evolução clínica e agenda em um só lugar, com praticidade e segurança.</p>
+        <div class="home-dashboard-actions">
+            <a href="{% url 'cadastrar_paciente' %}" class="home-action home-action-primary"><span>＋</span><span><small>COMEÇAR</small><strong>Novo paciente</strong></span></a>
+            <a href="{% url 'buscar_paciente' %}" class="home-action home-action-light"><span>⌕</span><span><small>LOCALIZAR</small><strong>Buscar paciente</strong></span></a>
+            <a href="{% url 'agenda' %}" class="home-action home-action-light"><span>▦</span><span><small>ORGANIZAÇÃO</small><strong>Agenda clínica</strong></span></a>
         </div>
-
     </div>
-
-    <div class="home-logo">
-        <img src="{% static 'img/logo_ava.png' %}" class="logo-home-img" alt="Ava Curativos">
+    <div class="home-dashboard-brand">
+        <div class="home-logo-orbit"></div>
+        <img src="{% static 'img/logo_ava.png' %}" alt="Logomarca Ava Curativos">
+        <span>Especialista em Feridas e Curativos</span>
     </div>
-
+    <div class="home-hero-foot"><span>AVA CURATIVOS</span><span>Enfermagem • Estomaterapia • Gestão Clínica</span></div>
 </section>
 
+<section class="home-quick-info" aria-label="Recursos do sistema">
+    <article><span>01</span><div><strong>Pacientes</strong><p>Cadastro e localização rápida</p></div></article>
+    <article><span>02</span><div><strong>Consultas</strong><p>Registros e evolução clínica</p></div></article>
+    <article><span>03</span><div><strong>Agenda</strong><p>Organização dos atendimentos</p></div></article>
+</section>
 {% endblock %}
