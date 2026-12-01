@@ -24,7 +24,8 @@
     {% if user.is_authenticated %}
     <nav>
         <a href="{% url 'home' %}">Início</a>
-        <a href="{% url 'painel_gestao' %}">Gestão</a>
+        <a href="{% url 'agenda' %}">Agenda</a>
+        <a href="{% url 'painel_gestao' %}">Relatórios</a>
         <a href="{% url 'logout' %}" class="sair">Sair</a>
     </nav>
     {% endif %}
