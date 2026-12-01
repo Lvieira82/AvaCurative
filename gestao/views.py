@@ -1,5 +1,5 @@
 import json
-from datetime import timedelta
+from datetime import datetime
 
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -18,7 +18,7 @@ def painel_gestao(request):
     inicio_padrao = hoje.replace(day=1)
 
     try:
-        data_inicio = timezone.datetime.strptime(
+        data_inicio = datetime.strptime(
             request.GET.get("inicio", inicio_padrao.isoformat()), "%Y-%m-%d"
         ).date()
     except (TypeError, ValueError):
