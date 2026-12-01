@@ -1701,3 +1701,46 @@ body:has(.login-shell) .container:after{
         right:-135px;bottom:0;width:230px;height:190px;
     }
 }
+
+
+/* Retorno do paciente e programação dos avisos por e-mail */
+.retorno-consulta-card{
+    margin:22px 0;
+    padding:18px 20px;
+    border:1px solid #e5dcc8;
+    border-left:4px solid #c8a653;
+    border-radius:14px;
+    background:#fffdf8;
+    box-shadow:0 5px 16px rgba(25,55,38,.06);
+}
+.retorno-consulta-card h3{margin:0 0 6px;color:#123f2c;font-size:18px;}
+.retorno-consulta-card p{margin:5px 0;color:#536158;}
+.retorno-consulta-detalhes{margin-top:13px;}
+.retorno-consulta-detalhes summary{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:10px 17px;border-radius:9px;background:#bd9138;color:#fff;
+    font-weight:700;cursor:pointer;list-style:none;
+}
+.retorno-consulta-detalhes summary::-webkit-details-marker{display:none;}
+.retorno-consulta-form{
+    display:flex;flex-direction:column;gap:10px;
+    max-width:520px;margin-top:15px;
+}
+.retorno-consulta-form>label{font-weight:700;color:#234b36;}
+.retorno-consulta-form input[type="date"]{
+    width:100%;max-width:320px;min-height:43px;padding:8px 10px;
+    border:1px solid #d7dfd6;border-radius:8px;background:#f2f6fc;
+}
+.retorno-sem-data{display:flex;align-items:center;gap:9px;font-weight:600!important;}
+.retorno-sem-data input{width:17px;height:17px;accent-color:#155338;}
+.retorno-consulta-form .retorno-ajuda{font-size:13px;line-height:1.5;color:#69756c;}
+.btn-marcar-retorno{
+    align-self:flex-start;border:0;border-radius:9px;padding:11px 20px;
+    background:#174b34;color:#fff;font-weight:700;cursor:pointer;
+}
+.btn-marcar-retorno:hover{background:#0e3927;}
+@media(max-width:600px){
+    .retorno-consulta-card{padding:15px 13px;}
+    .retorno-consulta-form{width:100%;}
+    .btn-marcar-retorno{width:100%;}
+}
