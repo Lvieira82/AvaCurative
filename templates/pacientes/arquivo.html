@@ -30,7 +30,7 @@ Arquivo do Paciente
     <a href="{% url 'prescrever_paciente' paciente.id %}" class="btn btn-prescrever">
         📋 Prescrever
     </a>
-    <a href="{% url 'editar_paciente' paciente.id %}" class="btn">✏️ Editar cadastro</a>
+    <a href="{% url 'editar_paciente' paciente.id %}" class="btn btn-editar">✏️ Editar cadastro</a>
 
     {% if tem_consultas %}
 
