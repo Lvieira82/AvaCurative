@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
         if (termo.length < 2) {
             resultado.replaceChildren();
+            resultado.hidden = true;
             return;
         }
 
@@ -31,6 +32,7 @@ document.addEventListener("DOMContentLoaded", function () {
 
                 const pacientes = await resposta.json();
                 resultado.replaceChildren();
+                resultado.hidden = false;
 
                 if (pacientes.length === 0) {
                     const vazio = document.createElement("div");
