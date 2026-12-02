@@ -70,6 +70,61 @@
         </div>
     </div>
 
+    <section class="indicadores-clinicos">
+        <article class="indicador-clinico-card">
+            <div class="indicador-clinico-cabecalho">
+                <svg class="icone-braco-lesao" viewBox="0 0 100 72" role="img" aria-label="Braço com curativo">
+                    <path d="M9 48c8-3 13-9 18-17l8-15c3-5 10-5 12 1l-4 12 11-18c4-6 12-3 11 3l-8 17 12-12c5-5 12 1 8 7L65 45c-5 8-12 14-22 17l-17 5c-9 2-17-5-17-14z" fill="#ef9b82" stroke="#8f392f" stroke-width="3" stroke-linejoin="round"/>
+                    <path d="M39 36c8-8 18-7 23 0l-6 13c-8 5-17 3-22-3z" fill="#c92f35" stroke="#8f2029" stroke-width="2"/>
+                    <path d="M43 38l13 7m-9-12 12 7" stroke="#f7d9cf" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M74 18l8-8m-4 15 12-4" stroke="#8f392f" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h2>Tipos de lesões</h2>
+                    <p>Distribuição das lesões atendidas</p>
+                </div>
+            </div>
+            <div class="indicador-clinico-conteudo indicador-pizza-conteudo">
+                <div class="indicador-pizza-wrap">
+                    <canvas id="graficoTiposLesoes" aria-label="Gráfico de pizza com a distribuição dos tipos de lesões"></canvas>
+                </div>
+                <div id="legendaTiposLesoes" class="legenda-clinica"></div>
+            </div>
+            <p class="indicador-clinico-nota">Percentuais calculados sobre o total de registros de lesões em consultas definitivas. Uma consulta pode conter mais de um tipo.</p>
+        </article>
+
+        <article class="indicador-clinico-card">
+            <div class="indicador-clinico-cabecalho">
+                <svg class="icone-diabetes" viewBox="0 0 82 72" role="img" aria-label="Gota de sangue e medidor de glicose">
+                    <path d="M20 7C14 19 4 31 4 43a17 17 0 0 0 34 0C38 31 27 18 20 7z" fill="#e94d45" stroke="#8f2929" stroke-width="3"/>
+                    <rect x="43" y="5" width="31" height="51" rx="7" fill="#174b34" stroke="#0d3324" stroke-width="3"/>
+                    <rect x="48" y="12" width="21" height="20" rx="3" fill="#e7f4ed"/>
+                    <path d="M58 15c-3 5-5 7-5 10a5 5 0 0 0 10 0c0-3-2-5-5-10z" fill="#d83b37"/>
+                    <circle cx="58.5" cy="43" r="3" fill="#c8a653"/>
+                    <path d="M58 56v9m-7-1h14" stroke="#174b34" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+                <div>
+                    <h2>Lesão x Diabetes</h2>
+                    <p>Relação entre os tipos de lesão e o diagnóstico de diabetes</p>
+                </div>
+            </div>
+            <div class="indicador-diabetes-resumo">
+                <div class="diabetes-total">
+                    <strong>{{ total_consultas_com_lesao }}</strong>
+                    <span>consultas com lesão</span>
+                </div>
+                <div class="diabetes-legenda-resumo">
+                    <span><i class="legenda-cor diabetes-sim"></i>Com diabetes: <strong>{{ total_com_diabetes }}</strong></span>
+                    <span><i class="legenda-cor diabetes-nao"></i>Sem diabetes: <strong>{{ total_sem_diabetes }}</strong></span>
+                </div>
+            </div>
+            <div class="indicador-diabetes-grafico">
+                <canvas id="graficoLesaoDiabetes" aria-label="Comparação de lesões em pacientes com e sem diabetes"></canvas>
+            </div>
+            <p class="indicador-clinico-nota">Quantidade de consultas definitivas por tipo de lesão, separadas pelo registro de diabetes.</p>
+        </article>
+    </section>
+
     <div class="graficos-grid">
         <div class="grafico-card">
             <h2>📈 Consultas por mês</h2>
@@ -112,6 +167,12 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
 const origemLabels = {{ origem_labels|safe }};
+const lesoesLabels = {{ lesoes_labels|safe }};
+const lesoesValores = {{ lesoes_valores|safe }};
+const lesoesPercentuais = {{ lesoes_percentuais|safe }};
+const lesoesDiabetesLabels = {{ lesoes_diabetes_labels|safe }};
+const lesoesDiabetesSim = {{ lesoes_diabetes_sim|safe }};
+const lesoesDiabetesNao = {{ lesoes_diabetes_nao|safe }};
 const origemValores = {{ origem_valores|safe }};
 const mesesLabels = {{ meses_labels|safe }};
 const mesesValores = {{ meses_valores|safe }};
@@ -119,6 +180,96 @@ const cadastrosLabels = {{ cadastros_labels|safe }};
 const cadastrosValores = {{ cadastros_valores|safe }};
 
 const coresAva = ["#4f9b45", "#2f80ed", "#c8a653", "#9b51e0", "#eb5757"];
+
+const coresLesoes = [
+    "#2f9e55", "#2996d2", "#e3ad32", "#d94b45", "#9b59b6",
+    "#7d8790", "#d77a35", "#4f7cbd", "#c66b91", "#65a6a0",
+    "#a1a84b", "#8064a2", "#d3a05b", "#527c67", "#b85c38"
+];
+
+function percentual(valor, total) {
+    return total ? (valor * 100 / total).toFixed(1).replace(".", ",") + "%" : "0%";
+}
+
+const totalLesoesGrafico = lesoesValores.reduce((soma, valor) => soma + valor, 0);
+const pizzaLesoes = new Chart(document.getElementById("graficoTiposLesoes"), {
+    type: "pie",
+    data: {
+        labels: lesoesLabels,
+        datasets: [{
+            data: lesoesValores,
+            backgroundColor: lesoesLabels.map((_, i) => coresLesoes[i % coresLesoes.length]),
+            borderColor: "#fffdf8",
+            borderWidth: 2
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false },
+            tooltip: {
+                callbacks: {
+                    label: function(context) {
+                        const valor = context.raw || 0;
+                        return context.label + ": " + valor + " (" + percentual(valor, totalLesoesGrafico) + ")";
+                    }
+                }
+            }
+        }
+    }
+});
+
+const legendaLesoes = document.getElementById("legendaTiposLesoes");
+if (lesoesLabels.length) {
+    lesoesLabels.forEach(function(nome, indice) {
+        const linha = document.createElement("div");
+        linha.className = "legenda-clinica-item";
+        const cor = document.createElement("span");
+        cor.className = "legenda-cor";
+        cor.style.backgroundColor = coresLesoes[indice % coresLesoes.length];
+        const texto = document.createElement("span");
+        texto.textContent = nome + " — " + percentual(lesoesValores[indice], totalLesoesGrafico) + " (" + lesoesValores[indice] + ")";
+        linha.append(cor, texto);
+        legendaLesoes.appendChild(linha);
+    });
+} else {
+    legendaLesoes.textContent = "Ainda não há lesões registradas em consultas definitivas.";
+}
+
+new Chart(document.getElementById("graficoLesaoDiabetes"), {
+    type: "bar",
+    data: {
+        labels: lesoesDiabetesLabels,
+        datasets: [
+            {
+                label: "Com diabetes",
+                data: lesoesDiabetesSim,
+                backgroundColor: "#2996d2",
+                borderRadius: 4
+            },
+            {
+                label: "Sem diabetes",
+                data: lesoesDiabetesNao,
+                backgroundColor: "#2f9e55",
+                borderRadius: 4
+            }
+        ]
+    },
+    options: {
+        indexAxis: "y",
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+            x: { beginAtZero: true, stacked: false, ticks: { precision: 0 } },
+            y: { ticks: { autoSkip: false } }
+        },
+        plugins: {
+            legend: { position: "bottom" },
+            tooltip: { mode: "index", intersect: false }
+        }
+    }
+});
 
 new Chart(document.getElementById("graficoOrigem"), {
     type: "doughnut",
