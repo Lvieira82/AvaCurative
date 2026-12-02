@@ -1,12 +1,12 @@
 import json
 
 from django.contrib.auth.decorators import login_required
-from django.db.models import Count
+from django.db.models import Count, Q
 from django.db.models.functions import TruncMonth
 from django.shortcuts import render
 from django.utils import timezone
 
-from consultas.models import AgendaConsulta, Consulta, Prescricao
+from consultas.models import AgendaConsulta, Consulta, Prescricao, LesaoAtendimento
 from pacientes.models import Paciente
 
 
@@ -85,6 +85,53 @@ def painel_gestao(request):
         .first()
     )
 
+    # Indicadores clínicos: consideram somente consultas definitivas.
+    consultas_com_lesao = Consulta.objects.filter(
+        status="DEFINITIVA",
+        lesoes__isnull=False,
+    )
+
+    lesoes_qs = (
+        LesaoAtendimento.objects
+        .filter(ativo=True, consultas__status="DEFINITIVA")
+        .annotate(total=Count("consultas", distinct=True))
+        .order_by("-total", "nome")
+    )
+
+    lesoes_labels = [item.nome for item in lesoes_qs]
+    lesoes_valores = [item.total for item in lesoes_qs]
+    total_registros_lesoes = sum(lesoes_valores)
+    lesoes_percentuais = [
+        round((valor / total_registros_lesoes) * 100, 1)
+        if total_registros_lesoes else 0
+        for valor in lesoes_valores
+    ]
+
+    # Para cada tipo de lesão, compara consultas com e sem diabetes.
+    lesoes_diabetes_labels = []
+    lesoes_diabetes_sim = []
+    lesoes_diabetes_nao = []
+    for lesao in lesoes_qs:
+        consultas_lesao = Consulta.objects.filter(
+            status="DEFINITIVA",
+            lesoes=lesao,
+        )
+        lesoes_diabetes_labels.append(lesao.nome)
+        lesoes_diabetes_sim.append(
+            consultas_lesao.filter(diabetes=True).count()
+        )
+        lesoes_diabetes_nao.append(
+            consultas_lesao.filter(diabetes=False).count()
+        )
+
+    total_consultas_com_lesao = consultas_com_lesao.distinct().count()
+    total_com_diabetes = consultas_com_lesao.filter(
+        diabetes=True
+    ).distinct().count()
+    total_sem_diabetes = consultas_com_lesao.filter(
+        diabetes=False
+    ).distinct().count()
+
     origem_qs = (
         Paciente.objects
         .values("origem")
@@ -125,6 +172,15 @@ def painel_gestao(request):
             "cadastros_valores": json.dumps(cadastros_valores),
             "origem_labels": json.dumps(origem_labels),
             "origem_valores": json.dumps(origem_valores),
+            "lesoes_labels": json.dumps(lesoes_labels),
+            "lesoes_valores": json.dumps(lesoes_valores),
+            "lesoes_percentuais": json.dumps(lesoes_percentuais),
+            "lesoes_diabetes_labels": json.dumps(lesoes_diabetes_labels),
+            "lesoes_diabetes_sim": json.dumps(lesoes_diabetes_sim),
+            "lesoes_diabetes_nao": json.dumps(lesoes_diabetes_nao),
+            "total_consultas_com_lesao": total_consultas_com_lesao,
+            "total_com_diabetes": total_com_diabetes,
+            "total_sem_diabetes": total_sem_diabetes,
             "ultimos_agendamentos": ultimos_agendamentos,
         },
     )
