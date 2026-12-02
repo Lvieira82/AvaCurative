@@ -4,6 +4,22 @@ from django.contrib.auth.models import User
 
 from pacientes.models import Paciente
 
+class LesaoAtendimento(models.Model):
+    """Catálogo padronizado de tipos de lesão para indicadores clínicos."""
+
+    nome = models.CharField(max_length=120, unique=True)
+    ordem = models.PositiveSmallIntegerField(default=0)
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["ordem", "nome"]
+        verbose_name = "Tipo de lesão"
+        verbose_name_plural = "Tipos de lesão"
+
+    def __str__(self):
+        return self.nome
+
+
 class Consulta(models.Model):
 
     paciente = models.ForeignKey(
@@ -12,6 +28,13 @@ class Consulta(models.Model):
         related_name="prescricoes",
         null=True,
         blank=True
+    )
+
+    lesoes = models.ManyToManyField(
+        "LesaoAtendimento",
+        blank=True,
+        related_name="consultas",
+        verbose_name="Lesões atendidas",
     )
 
     diagnostico_clinico = models.TextField(
