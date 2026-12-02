@@ -152,6 +152,15 @@ Consulta
                     >
                     Não houve agendamento de retorno
                 </label>
+                <label for="observacoes_email">Observações para este atendimento!</label>
+                <textarea
+                    id="observacoes_email"
+                    name="observacoes_email"
+                    rows="4"
+                    class="campo-observacoes-retorno"
+                    placeholder="Descreva o que deve ser observado na próxima visita e os materiais que o paciente deve levar. Escreva um item por linha para formar o checklist do e-mail."
+                >{% if retorno %}{{ retorno.observacoes_email }}{% endif %}</textarea>
+                <small class="retorno-ajuda">Essas observações serão incluídas nos e-mails de lembrete como itens de checklist.</small>
                 <p class="retorno-ajuda">
                     Os lembretes serão enviados ao e-mail da profissional: 20h na véspera e 08h no dia marcado. Também será enviado um informativo 48 horas após o registro da consulta.
                 </p>
