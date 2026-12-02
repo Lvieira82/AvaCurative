@@ -450,6 +450,7 @@ def detalhe_consulta(request, id):
         Consulta.objects.prefetch_related(
             "fotos",
             "prescricoes_consulta",
+            "lesoes",
         ),
         id=id
     )
