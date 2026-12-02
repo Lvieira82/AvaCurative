@@ -1800,3 +1800,32 @@ body:has(.login-shell) .container:after{
     border-color:#c8a653;
     box-shadow:0 0 0 3px rgba(200,166,83,.16);
 }
+
+/* Lesões clínicas selecionadas na consulta */
+.lesoes-consulta-registradas{
+    margin:14px 0;
+    padding:14px 16px;
+    background:#fbfaf6;
+    border:1px solid #e5ddcc;
+    border-left:4px solid #c8a653;
+    border-radius:10px;
+}
+.lesoes-consulta-registradas h3{
+    margin:0 0 10px;
+    color:#174b34;
+    font-size:15px;
+}
+.lesoes-consulta-tags{
+    display:flex;
+    flex-wrap:wrap;
+    gap:7px;
+}
+.lesoes-consulta-tags span{
+    display:inline-flex;
+    padding:6px 10px;
+    border-radius:20px;
+    background:#e9efe8;
+    color:#244b35;
+    font-size:12px;
+    font-weight:600;
+}
