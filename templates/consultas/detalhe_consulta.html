@@ -22,6 +22,17 @@ Consulta
     </p>
     {% endif %}
 
+    {% if consulta.lesoes.all %}
+    <section class="lesoes-consulta-registradas">
+        <h3>Lesões identificadas neste atendimento</h3>
+        <div class="lesoes-consulta-tags">
+            {% for lesao in consulta.lesoes.all %}
+                <span>{{ lesao.nome }}</span>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
     <div class="marcadores-consulta">
         {% if consulta.diabetes %}
             <span>DM</span>
