@@ -564,12 +564,19 @@ def imprimir_consulta(request, id):
     else:
         fotos = consulta.fotos.none()
 
+    hoje = timezone.localdate()
+    nascimento = consulta.paciente.data_nascimento
+    idade = hoje.year - nascimento.year - (
+        (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+    )
+
     return render(
         request,
         "consultas/imprimir_consulta.html",
         {
             "consulta": consulta,
             "paciente": consulta.paciente,
+            "idade": idade,
             "fotos": fotos,
         }
     )
