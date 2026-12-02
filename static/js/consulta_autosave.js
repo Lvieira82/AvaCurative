@@ -27,6 +27,7 @@
 
     function coletarDados() {
         const dados = {};
+        const gruposCheckbox = {};
 
         form.querySelectorAll("input, textarea, select").forEach(function (campo) {
             if (
@@ -37,11 +38,18 @@
                 return;
             }
 
-            if (campo.type === "checkbox") {
+            if (campo.type === "checkbox" && campo.name === "lesoes") {
+                if (!gruposCheckbox[campo.name]) gruposCheckbox[campo.name] = [];
+                if (campo.checked) gruposCheckbox[campo.name].push(campo.value);
+            } else if (campo.type === "checkbox") {
                 dados[campo.name] = campo.checked;
             } else if (campo.type !== "file") {
                 dados[campo.name] = campo.value;
             }
+        });
+
+        Object.keys(gruposCheckbox).forEach(function (nome) {
+            dados[nome] = gruposCheckbox[nome];
         });
 
         return dados;
@@ -76,6 +84,13 @@
             if (!pacote || !pacote.dados) return;
 
             Object.keys(pacote.dados).forEach(function (nome) {
+                if (nome === "lesoes" && Array.isArray(pacote.dados[nome])) {
+                    form.querySelectorAll('[name="lesoes"]').forEach(function (campo) {
+                        campo.checked = pacote.dados[nome].includes(campo.value);
+                    });
+                    return;
+                }
+
                 const campo = form.querySelector(
                     '[name="' + CSS.escape(nome) + '"]'
                 );
