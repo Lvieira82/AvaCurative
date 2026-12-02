@@ -22,7 +22,7 @@ LESOES = [
     "Ferida associada a infecções fúngicas",
     "Ferida associada a infecções virais",
     "Ferida associada a abscesso",
-    "Fascite necrose",
+    "Fascite necrosante",
     "Celulite infecciosa",
     "Erisipela bolhosa",
     "Erisipela clássica",
@@ -30,6 +30,7 @@ LESOES = [
     "Epidermólise bolhosa",
     "Síndrome de Fournier",
     "Estomas",
+    "Outras",
 ]
 
 
