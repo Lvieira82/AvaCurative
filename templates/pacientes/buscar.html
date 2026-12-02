@@ -20,7 +20,7 @@ Buscar Paciente
     <input
         type="text"
         id="buscaPaciente"
-        placeholder="Digite o nome do paciente..."
+        placeholder="Digite parte do nome do paciente para pesquisar..."
         autocomplete="off"
         autofocus
     >
@@ -28,6 +28,8 @@ Buscar Paciente
     <div
         id="resultadoAutocomplete"
         class="autocomplete-resultados lista-busca"
+        hidden
+        aria-live="polite"
     ></div>
 
 </div>
