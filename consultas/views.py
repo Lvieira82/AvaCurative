@@ -253,6 +253,7 @@ def nova_consulta(request, paciente_id):
             consulta.status = "RASCUNHO"
             consulta.descricao = consulta.anamnese or ""
             consulta.save()
+            form.save_m2m()
 
             for foto in fotos:
                 FotoConsulta.objects.create(
@@ -315,6 +316,7 @@ def editar_consulta(request, id):
             consulta_atualizada.finalizada_em = timezone.now()
             consulta_atualizada.finalizada_por = request.user
             consulta_atualizada.save()
+            form.save_m2m()
 
             for foto in fotos_novas:
                 FotoConsulta.objects.create(
@@ -806,6 +808,7 @@ def _dados_consulta_do_post(request):
     ]
 
     dados = {}
+    dados["lesoes"] = request.POST.getlist("lesoes")
 
     for campo in campos:
         if campo in request.POST:
@@ -819,7 +822,8 @@ def _dados_consulta_do_post(request):
 
 def _aplicar_dados_consulta(consulta, dados):
     for campo, valor in dados.items():
-        setattr(consulta, campo, valor)
+        if campo != "lesoes":
+            setattr(consulta, campo, valor)
 
     # O sistema atual usa descricao como espelho da anamnese.
     consulta.descricao = consulta.anamnese or ""
@@ -853,6 +857,8 @@ def autosave_consulta(request, id):
     dados = _dados_consulta_do_post(request)
     _aplicar_dados_consulta(consulta, dados)
     consulta.save()
+    if "lesoes" in dados:
+        consulta.lesoes.set(dados["lesoes"])
 
     return JsonResponse({
         "ok": True,
