@@ -4,7 +4,7 @@ from .models import Consulta, AgendaConsulta, Prescricao, LesaoAtendimento
 
 class ConsultaForm(forms.ModelForm):
     lesoes = forms.ModelMultipleChoiceField(
-        queryset=LesaoAtendimento.objects.filter(ativo=True),
+        queryset=LesaoAtendimento.objects.filter(ativo=True).order_by("nome"),
         required=False,
         widget=forms.CheckboxSelectMultiple,
         label="Lesões atendidas",
