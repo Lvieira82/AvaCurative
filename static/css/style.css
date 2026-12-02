@@ -1778,3 +1778,25 @@ body:has(.login-shell) .container:after{
 }
 .autocomplete-item span{font-size:12px;color:#68756b;}
 .autocomplete-vazio{padding:12px 15px;color:#68756b;}
+
+/* Campo de observações que acompanha os lembretes de retorno */
+.campo-observacoes-retorno{
+    display:block;
+    width:100%;
+    min-height:105px;
+    box-sizing:border-box;
+    padding:12px 14px;
+    margin:8px 0 6px;
+    border:1px solid #d8cfbd;
+    border-radius:8px;
+    background:#fffdf8;
+    color:#24372c;
+    font:inherit;
+    line-height:1.5;
+    resize:vertical;
+}
+.campo-observacoes-retorno:focus{
+    outline:none;
+    border-color:#c8a653;
+    box-shadow:0 0 0 3px rgba(200,166,83,.16);
+}
