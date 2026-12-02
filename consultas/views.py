@@ -483,6 +483,7 @@ def marcar_retorno(request, id):
         return redirect("detalhe_consulta", id=id)
 
     sem_retorno = request.POST.get("sem_retorno") == "on"
+    observacoes_email = request.POST.get("observacoes_email", "").strip()
     data_texto = request.POST.get("data_retorno", "").strip()
 
     if not sem_retorno:
@@ -508,6 +509,7 @@ def marcar_retorno(request, id):
             "profissional": request.user,
             "data_retorno": data_retorno,
             "retorno_agendado": not sem_retorno,
+            "observacoes_email": observacoes_email,
         }
     )
 
@@ -519,6 +521,7 @@ def marcar_retorno(request, id):
     retorno.profissional = request.user
     retorno.data_retorno = data_retorno
     retorno.retorno_agendado = not sem_retorno
+    retorno.observacoes_email = observacoes_email
 
     # Só reinicia os lembretes da data quando o retorno for alterado.
     # O aviso de 48h é vinculado ao registro da consulta e não se repete.
