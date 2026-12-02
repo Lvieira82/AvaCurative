@@ -1829,3 +1829,63 @@ body:has(.login-shell) .container:after{
     font-size:12px;
     font-weight:600;
 }
+
+/* Busca de pacientes — lista compacta com rolagem, exibida somente após digitação */
+.busca-card #buscaPaciente{
+    width:100%;
+    margin-top:4px;
+}
+.busca-card #resultadoAutocomplete[hidden]{display:none!important;}
+.busca-card #resultadoAutocomplete{
+    display:flex;
+    flex-direction:column;
+    gap:0;
+    max-height:280px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    margin-top:8px;
+    padding:4px;
+    border:1px solid #d9dfd6;
+    border-radius:9px;
+    background:#fff;
+    box-shadow:0 4px 12px rgba(25,55,38,.06);
+}
+.busca-card #resultadoAutocomplete .autocomplete-item{
+    display:block;
+    flex:0 0 auto;
+    width:100%;
+    margin:0;
+    padding:9px 12px;
+    border:0;
+    border-bottom:1px solid #edf0eb;
+    border-left:3px solid transparent;
+    border-radius:4px;
+    background:#fff;
+    box-shadow:none;
+    transform:none;
+    text-decoration:none;
+}
+.busca-card #resultadoAutocomplete .autocomplete-item:hover{
+    background:#f6f8f3;
+    border-left-color:#c8a653;
+}
+.busca-card #resultadoAutocomplete .autocomplete-item strong{
+    display:block;
+    margin:0;
+    color:#244b35;
+    font-size:14px;
+    line-height:1.35;
+}
+.busca-card #resultadoAutocomplete .autocomplete-item span{
+    display:block;
+    margin-top:3px;
+    color:#68756b;
+    font-size:11px;
+}
+.busca-card #resultadoAutocomplete .autocomplete-vazio{
+    padding:10px 12px;
+    border:0;
+    background:#fffdf8;
+    color:#68756b;
+    font-size:13px;
+}
