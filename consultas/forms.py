@@ -1,13 +1,20 @@
 from django import forms
-from .models import Consulta, AgendaConsulta, Prescricao
+from .models import Consulta, AgendaConsulta, Prescricao, LesaoAtendimento
 
 
 class ConsultaForm(forms.ModelForm):
+    lesoes = forms.ModelMultipleChoiceField(
+        queryset=LesaoAtendimento.objects.filter(ativo=True),
+        required=False,
+        widget=forms.CheckboxSelectMultiple,
+        label="Lesões atendidas",
+    )
 
     class Meta:
         model = Consulta
 
         fields = [
+            "lesoes",
             "diagnostico_clinico",
             "anamnese",
             "conduta",
