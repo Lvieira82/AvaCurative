@@ -267,6 +267,7 @@ class RetornoConsulta(models.Model):
     )
     data_retorno = models.DateField(null=True, blank=True)
     retorno_agendado = models.BooleanField(default=False)
+    observacoes_email = models.TextField(blank=True, default="", verbose_name="Observações para este atendimento")
     registrado_em = models.DateTimeField(auto_now_add=True)
     email_48h_enviado_em = models.DateTimeField(null=True, blank=True)
     email_vespera_enviado_em = models.DateTimeField(null=True, blank=True)
