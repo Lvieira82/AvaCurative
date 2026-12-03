@@ -877,18 +877,27 @@ def autosave_consulta(request, id):
     })
 
 @login_required
-def suspender_avisos_paciente(request, id):
-    from .models import SuspensaoAvisoPaciente
-    paciente = get_object_or_404(Paciente, id=id)
+def suspender_lembretes_consulta(request, id):
+    retorno = get_object_or_404(
+        RetornoConsulta.objects.select_related("consulta__paciente"),
+        consulta_id=id,
+        profissional=request.user,
+    )
     if request.method == "POST":
-        suspensao, _ = SuspensaoAvisoPaciente.objects.get_or_create(
-            profissional=request.user, paciente=paciente
+        retorno.lembretes_suspensos = True
+        retorno.save(update_fields=["lembretes_suspensos"])
+        messages.success(
+            request,
+            "Os lembretes desta consulta foram suspensos. "
+            "Outras consultas do mesmo paciente continuarão recebendo avisos."
         )
-        suspensao.ativo = True
-        suspensao.save(update_fields=["ativo"])
-        messages.success(request, f"Os avisos de {paciente.nome} foram suspensos para seu usuário.")
-        return redirect("arquivo_paciente", id=paciente.id)
-    return render(request, "consultas/confirmar_suspensao.html", {"paciente": paciente})
+        return redirect("detalhe_consulta", id=id)
+    return render(
+        request,
+        "consultas/confirmar_suspensao.html",
+        {"retorno": retorno, "consulta": retorno.consulta,
+         "paciente": retorno.consulta.paciente},
+    )
 
 
 @login_required
