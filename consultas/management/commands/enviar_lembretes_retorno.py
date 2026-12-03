@@ -6,7 +6,7 @@ from django.core.management.base import BaseCommand
 from django.core.mail import EmailMultiAlternatives
 from django.utils import timezone
 
-from consultas.models import RetornoConsulta, SuspensaoAvisoPaciente
+from consultas.models import RetornoConsulta
 
 
 def enviar_email(assunto, mensagem, profissional, retorno):
@@ -52,13 +52,13 @@ def enviar_email(assunto, mensagem, profissional, retorno):
         + "<p style='margin-top:24px'><a href='"
         + escape(
             getattr(settings, "SITE_URL", "https://avacurativos.com.br").rstrip("/")
-            + f"/avisos/paciente/{retorno.consulta.paciente_id}/suspender/"
+            + f"/consulta/{retorno.consulta_id}/suspender-lembretes/"
         )
         + "' style='display:inline-block;background:#c8a653;color:#173c2b;"
         "padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:bold'>"
-        "Deseja suspender avisos deste paciente?</a></p>"
-        "<p style='font-size:12px;color:#66756b'>A suspensão será aplicada somente "
-        "a este paciente para o seu usuário e exigirá confirmação no AVA.</p>"
+        "Não enviar mais lembretes desta consulta</a></p>"
+        "<p style='font-size:12px;color:#66756b'>Esta opção suspende somente os lembretes desta consulta. "
+        "Outras consultas do mesmo paciente continuarão recebendo avisos normalmente.</p>"
         "<p><strong>AVA Curativos - Cuidado humanizado e seguro!</strong></p>"
         "</div>"
     )
@@ -86,9 +86,7 @@ class Command(BaseCommand):
             if not profissional.email or not paciente:
                 continue
 
-            if SuspensaoAvisoPaciente.objects.filter(
-                profissional=profissional, paciente=paciente, ativo=True
-            ).exists():
+            if retorno.lembretes_suspensos:
                 continue
 
             nome_profissional = (profissional.first_name or "").strip().split()[0] if (profissional.first_name or "").strip() else profissional.get_username()
