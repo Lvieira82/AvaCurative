@@ -91,7 +91,7 @@ class Command(BaseCommand):
             ).exists():
                 continue
 
-            nome_profissional = profissional.get_username()
+            nome_profissional = (profissional.first_name or "").strip().split()[0] if (profissional.first_name or "").strip() else profissional.get_username()
             nome_paciente = paciente.nome
             data_consulta = timezone.localtime(
                 consulta.finalizada_em or consulta.criada_em
