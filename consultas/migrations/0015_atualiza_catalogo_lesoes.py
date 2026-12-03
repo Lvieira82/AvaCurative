@@ -14,6 +14,7 @@ class Migration(migrations.Migration):
 
     dependencies = [
         ("consultas", "0014_catalogo_lesoes"),
+        ("consultas", "0014_retornoconsulta_lembretes_suspensos"),
     ]
 
     operations = [
