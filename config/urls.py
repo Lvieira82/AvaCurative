@@ -30,6 +30,7 @@ from consultas.views import (
     consultar_agendamentos_paciente,
     autosave_consulta,
     marcar_retorno,
+    suspender_lembretes_consulta,
 
     
 )
@@ -85,6 +86,7 @@ urlpatterns = [
     path("agenda/consultar-agendados/", consultar_agendamentos_paciente, name="consultar_agendamentos_paciente"),
     path("consulta/<int:id>/autosave/", autosave_consulta, name="autosave_consulta"),
     path("consulta/<int:id>/marcar-retorno/", marcar_retorno, name="marcar_retorno"),
+    path("consulta/<int:id>/suspender-lembretes/", suspender_lembretes_consulta, name="suspender_lembretes_consulta"),
 
 ]
 if settings.DEBUG:
