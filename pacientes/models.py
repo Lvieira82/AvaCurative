@@ -1,7 +1,6 @@
 from django.db import models
 
 
-
 class Paciente(models.Model):
 
     ORIGEM_CHOICES = [
@@ -9,6 +8,7 @@ class Paciente(models.Model):
         ('SITE', 'Site'),
         ('AMIGOS', 'Amigos'),
         ('OUTROS', 'Outros'),
+        ('PACIENTES_ANTERIORES', 'Pacientes anteriores'),
     ]
 
     nome = models.CharField(max_length=200)
