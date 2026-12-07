@@ -296,6 +296,7 @@ class RetornoConsulta(models.Model):
     email_vespera_enviado_em = models.DateTimeField(null=True, blank=True)
     email_dia_enviado_em = models.DateTimeField(null=True, blank=True)
     lembretes_suspensos = models.BooleanField(default=False, verbose_name="Lembretes desta consulta suspensos")
+    aviso_48h_estancado = models.BooleanField(default=False, verbose_name="Aviso informativo de 48h estancado")
 
     class Meta:
         ordering = ["-registrado_em"]
