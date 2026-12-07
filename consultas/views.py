@@ -901,6 +901,26 @@ def suspender_lembretes_consulta(request, id):
 
 
 @login_required
+def estancar_aviso_informativo(request, id):
+    if request.method != "POST":
+        return redirect("detalhe_consulta", id=id)
+
+    retorno = get_object_or_404(
+        RetornoConsulta,
+        consulta_id=id,
+        profissional=request.user,
+    )
+    retorno.aviso_48h_estancado = True
+    retorno.save(update_fields=["aviso_48h_estancado"])
+    messages.success(
+        request,
+        "O aviso informativo recorrente desta consulta foi estancado. "
+        "Os lembretes de retorno e avisos de outras consultas permanecem independentes."
+    )
+    return redirect("detalhe_consulta", id=id)
+
+
+@login_required
 def reativar_avisos_paciente(request, id):
     from .models import SuspensaoAvisoPaciente
     paciente = get_object_or_404(Paciente, id=id)
