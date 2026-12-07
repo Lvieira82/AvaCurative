@@ -95,13 +95,20 @@ class Command(BaseCommand):
                 consulta.finalizada_em or consulta.criada_em
             ).strftime("%d/%m/%Y")
 
-            # Informativo único 48 horas após o registro/finalização.
+            # Informativo recorrente: inicia após 48 horas e se repete
+            # a cada 8 horas até o profissional estancar este aviso.
             data_registro = timezone.localtime(
                 consulta.finalizada_em or consulta.criada_em
             )
+            intervalo_informativo = (
+                retorno.email_48h_enviado_em + timedelta(hours=8)
+                if retorno.email_48h_enviado_em
+                else data_registro + timedelta(hours=48)
+            )
             if (
-                not retorno.email_48h_enviado_em
+                not retorno.aviso_48h_estancado
                 and agora >= data_registro + timedelta(hours=48)
+                and agora >= intervalo_informativo
             ):
                 if retorno.retorno_agendado and retorno.data_retorno:
                     situacao = (
