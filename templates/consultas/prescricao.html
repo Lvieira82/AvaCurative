@@ -53,6 +53,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <span class="separador-acoes" aria-hidden="true"></span>
  <button type="button" class="btn-formatar" data-command="bold" title="Negrito (Ctrl+B)" aria-label="Negrito" aria-pressed="false"><strong>B</strong></button>
  <button type="button" class="btn-formatar" data-command="italic" title="Itálico (Ctrl+I)" aria-label="Itálico" aria-pressed="false"><em>I</em></button>
+ <button type="button" class="btn-formatar" data-command="undo" title="Desfazer (Ctrl+Z)" aria-label="Desfazer">↶</button>
  <span class="separador-acoes" aria-hidden="true"></span>
  <button type="button" class="btn-formatar" data-command="alignLeft" title="Alinhar à esquerda" aria-label="Alinhar à esquerda" aria-pressed="true">☰</button>
  <button type="button" class="btn-formatar" data-command="alignCenter" title="Centralizar" aria-label="Centralizar" aria-pressed="false">≡</button>
@@ -107,7 +108,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
          if(!permitidas.includes(filho.tagName)){
            filho.replaceWith(document.createTextNode(filho.textContent || ""));
          }else{
+           const alinhamento=filho.tagName==="DIV" || filho.tagName==="P" ? filho.style.textAlign : "";
            [...filho.attributes].forEach(attr=>filho.removeAttribute(attr.name));
+           if(["left","center","right","justify"].includes(alinhamento)) filho.style.textAlign=alinhamento;
            limpar(filho);
          }
        }else if(filho.nodeType===Node.COMMENT_NODE){
@@ -124,7 +127,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  if(inicial.startsWith("<") && inicial.includes(">")){
    editor.innerHTML=limparHTML(inicial);
  }else{
-   editor.textContent=campo.value || "";
+   editor.innerHTML=(campo.value || "").split(/\r?\n/).map(linha=>"<div>"+linha.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>").join("");
  }
 
  const alinhamentos={alignLeft:"left",alignCenter:"center",alignRight:"right",alignJustify:"justify"};
@@ -142,12 +145,15 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
    botao.addEventListener("click",()=>{
      const comando=botao.dataset.command;
      editor.focus();
-     if(comando==="bold" || comando==="italic"){
+     if(comando==="undo"){
+       document.execCommand("undo",false,null);
+     }else if(comando==="bold" || comando==="italic"){
        document.execCommand(comando,false,null);
      }else if(alinhamentos[comando]){
+       document.execCommand("formatBlock",false,"div");
        const comandosAlinhamento={alignLeft:"justifyLeft",alignCenter:"justifyCenter",alignRight:"justifyRight",alignJustify:"justifyFull"};
        document.execCommand(comandosAlinhamento[comando],false,null);
-       alinhamento=alinhamentos[comando];
+       alinhamento="left";
      }
      sincronizar();
    });
