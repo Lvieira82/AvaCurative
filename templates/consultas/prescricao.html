@@ -164,15 +164,27 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
    if(event.key!=="Enter" || event.shiftKey) return;
    const selecao=window.getSelection();
    if(!selecao || !selecao.rangeCount) return;
+
    let no=selecao.getRangeAt(0).startContainer;
    if(no.nodeType===Node.TEXT_NODE) no=no.parentElement;
    const bloco=no && no.closest ? no.closest("div,p,li") : null;
-   const textoLinha=bloco ? bloco.textContent : "";
-   const marcador=textoLinha.match(/^\s*(\d+)\.\s*/);
+   if(!bloco || !editor.contains(bloco)) return;
+
+   // Identifica somente o trecho depois da última quebra de linha.
+   const partes=bloco.innerHTML.split(/<br\\s*\\/?\\s*>/i);
+   const ultimaParte=partes[partes.length-1] || "";
+   const temporario=document.createElement("div");
+   temporario.innerHTML=ultimaParte;
+   const textoLinha=temporario.textContent || "";
+   const marcador=textoLinha.match(/^\\s*(\\d+)\\.\\s*/);
+
    if(!marcador) return;
+
    event.preventDefault();
    if(textoLinha.trim()===marcador[0].trim()){
-     bloco.remove();
+     // Enter em item vazio encerra a lista.
+     document.execCommand("delete",false,null);
+     document.execCommand("delete",false,null);
    }else{
      document.execCommand("insertHTML",false,"<br>"+(Number(marcador[1])+1)+". ");
    }
