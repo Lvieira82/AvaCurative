@@ -12,13 +12,12 @@
 
 <header class="topbar">
 
-    <div class="logo-area">
+    <a href="{% url 'home' %}" class="logo-area logo-home-link" aria-label="Ir para a página inicial" title="Ir para a página inicial">
         <img src="{% static 'img/logo_ava.png' %}" class="logo-img" alt="Ava Curativos">
-
         <div>
             <strong>Ava Curativos</strong>
         </div>
-    </div>
+    </a>
 
     {% if user.is_authenticated %}
     <nav>
@@ -37,7 +36,7 @@
 
     {% if request.path != '/' %}
     <div class="area-voltar">
-        <a href="javascript:history.back()" class="btn-voltar">
+        <a href="{% url 'home' %}" class="btn-voltar" onclick="if (window.history.length > 1) { event.preventDefault(); window.history.back(); }">
             ← Voltar
         </a>
     </div>
