@@ -39,9 +39,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .linha-assinatura{width:185px;border-top:1px solid #555;margin:0 auto 3px;}
 .dados-profissional{font-size:8px;line-height:1.12;margin:0;color:#315c35;}
 .folha-base{width:95px;height:auto;flex:0 0 95px;align-self:flex-end;}
-.btn-print{position:fixed;top:18px;right:20px;background:#315c35;color:white;padding:12px 18px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;z-index:9999;}
+.btn-voltar-tela{position:fixed;top:18px;left:20px;background:#58784a;color:white;padding:12px 18px;border-radius:8px;font-weight:bold;text-decoration:none;z-index:9999;}.logo-link{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;}.btn-print{position:fixed;top:18px;right:20px;background:#315c35;color:white;padding:12px 18px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;z-index:9999;}
 @media print{
- .btn-print{display:none !important;}
+  .btn-print,.btn-voltar-tela{display:none !important;}
  body{margin:0;}
  .folha{max-width:none;min-height: calc(297mm - 16mm - 6mm);display:flex;flex-direction:column;}
  .rodape-final{margin-top:auto;min-height:35mm;}
@@ -60,10 +60,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </style>
 </head>
 <body>
+<a href="javascript:history.back()" class="btn-voltar-tela">← Voltar</a>
 <button onclick="window.print()" class="btn-print">🖨 Imprimir / Salvar PDF</button>
 <div class="folha">
  <div class="faixa-superior">
-  <div class="faixa-logo"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></div>
+  <a href="{% url 'home' %}" class="faixa-logo logo-link"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>
   <div class="faixa-contato">Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</div>
  </div>
  <img src="{% static 'img/folha_topo.png' %}" class="folha-topo" alt="">
