@@ -2010,3 +2010,76 @@ body:has(.login-shell) .container:after{
     .diabetes-legenda-resumo{font-size:10px;}
     .indicador-diabetes-grafico{height:245px;}
 }
+
+
+/* ==========================================
+   CABEÇALHO GLOBAL AVA CURATIVOS
+========================================== */
+.topbar{
+    min-height:78px;
+    padding:12px 5%;
+    background:linear-gradient(180deg,#0f3b22,#143f2b);
+    border-bottom:2px solid #c6a24a;
+}
+
+.logo-home-link{
+    color:inherit;
+    text-decoration:none;
+    cursor:pointer;
+    transition:opacity .2s ease;
+}
+
+.logo-home-link:hover{
+    opacity:.88;
+}
+
+.logo-home-link:focus-visible{
+    outline:2px solid #e5c56b;
+    outline-offset:5px;
+    border-radius:8px;
+}
+
+.logo-home-link strong{
+    color:#fff;
+    font-size:17px;
+}
+
+.logo-home-link .logo-img{
+    width:52px;
+    height:52px;
+    object-fit:contain;
+}
+
+.topbar nav{
+    align-items:center;
+}
+
+.topbar nav a{
+    color:#fff;
+    padding:8px 10px;
+}
+
+.topbar nav a:hover{
+    color:#e5c56b;
+}
+
+@media(max-width:600px){
+    .topbar{
+        padding:10px 4%;
+        gap:10px;
+    }
+    .logo-home-link .logo-img{
+        width:44px;
+        height:44px;
+    }
+    .logo-home-link strong{
+        font-size:15px;
+    }
+    .topbar nav{
+        gap:6px;
+    }
+    .topbar nav a{
+        font-size:13px;
+        padding:6px;
+    }
+}
