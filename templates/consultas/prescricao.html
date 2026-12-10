@@ -19,7 +19,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .label{color:#4f6842;font-weight:bold;}
 .linha{width:100%;border-top:2px solid #4f6842;margin:10px 0 12px;}
 .form-prescricao{width:100%;}
-#id_texto,.texto-prescricao{display:block;width:100%;min-height:145mm;height:145mm;border:1px solid #d6d6d6;outline:none;resize:vertical;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;background:transparent;padding:10px;color:#111;text-align:left;font-weight:normal;font-style:normal;}
+#id_texto{display:none !important;}
+.editor-prescricao{display:block;width:100%;min-height:145mm;height:145mm;overflow:auto;border:1px solid #d6d6d6;outline:none;resize:vertical;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;background:transparent;padding:10px;color:#111;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;}
+.editor-prescricao:focus{border-color:#8aa58d;box-shadow:0 0 0 1px #8aa58d;}
 .texto-impressao{display:none;width:100%;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;text-align:left;font-weight:normal;font-style:normal;}
 .btn-voltar-tela{background:#58784a;color:#fff;border:none;border-radius:7px;padding:10px 14px;text-decoration:none;cursor:pointer;font-weight:bold;font-size:14px;}.logo-link{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;}.barra-acoes{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:0 0 10px;padding:8px;background:#f3f5f2;border-radius:8px;}
 .btn-print,.btn-salvar,.btn-formatar{background:#315c35;color:#fff;border:none;border-radius:7px;padding:10px 14px;cursor:pointer;font-weight:bold;font-size:14px;}
@@ -35,11 +37,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .linha-assinatura{width:220px;border-top:1px solid #555;margin:0 auto 4px;}
 .dados-profissional{font-size:9px;line-height:1.15;margin:0;color:#315c35;}
 .folha-base{position:absolute;right:5mm;bottom:0;width:170px;height:auto;}
-@media(max-width:768px){.barra-acoes{margin:10px;gap:6px}.btn-formatar{padding:9px 11px}#id_texto,.texto-prescricao{min-height:55vh;height:55vh}.folha{padding-left:5mm;padding-right:5mm}.faixa-superior{padding:8px 12px}.faixa-contato{padding-right:0;font-size:10px}}
+@media(max-width:768px){.barra-acoes{margin:10px;gap:6px}.btn-formatar{padding:9px 11px}.editor-prescricao{min-height:55vh;height:55vh}.folha{padding-left:5mm;padding-right:5mm}.faixa-superior{padding:8px 12px}.faixa-contato{padding-right:0;font-size:10px}}
 @media print{
  .barra-acoes{display:none !important;}
  body{margin:0;}
- #id_texto,.texto-prescricao{display:none !important;}
+ #id_texto,.editor-prescricao{display:none !important;}
  .texto-impressao{display:block !important;}
 }
 </style>
@@ -73,6 +75,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <form method="post" id="formPrescricao" class="form-prescricao">
   {% csrf_token %}
   {{ form.texto }}
+  <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true"></div>
   <div class="texto-impressao" id="textoImpressao"></div>
  </form>
  <div class="rodape-final">
@@ -88,45 +91,71 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 <script>
 (function(){
  const campo=document.getElementById("id_texto");
+ const editor=document.getElementById("editorPrescricao");
  const impressao=document.getElementById("textoImpressao");
+ const formulario=document.getElementById("formPrescricao");
  const botoes=document.querySelectorAll(".barra-acoes .btn-formatar");
- if(!campo || !impressao) return;
+ if(!campo || !editor || !impressao || !formulario) return;
 
- const estado={bold:false,italic:false,align:"left"};
+ // Aceita somente formatação básica, removendo scripts, atributos e elementos perigosos.
+ function limparHTML(html){
+   const doc=new DOMParser().parseFromString(html,"text/html");
+   const permitidas=["B","STRONG","I","EM","BR","DIV","P"];
+   function limpar(no){
+     [...no.childNodes].forEach(filho=>{
+       if(filho.nodeType===Node.ELEMENT_NODE){
+         if(!permitidas.includes(filho.tagName)){
+           filho.replaceWith(document.createTextNode(filho.textContent || ""));
+         }else{
+           [...filho.attributes].forEach(attr=>filho.removeAttribute(attr.name));
+           limpar(filho);
+         }
+       }else if(filho.nodeType===Node.COMMENT_NODE){
+         filho.remove();
+       }
+     });
+   }
+   limpar(doc.body);
+   return doc.body.innerHTML;
+ }
+
+ // Carrega texto antigo como texto simples; conteúdo HTML salvo anteriormente é higienizado.
+ const inicial=(campo.value || "").trim();
+ if(inicial.startsWith("<") && inicial.includes(">")){
+   editor.innerHTML=limparHTML(inicial);
+ }else{
+   editor.textContent=campo.value || "";
+ }
+
  const alinhamentos={alignLeft:"left",alignCenter:"center",alignRight:"right",alignJustify:"justify"};
+ let alinhamento="left";
 
- function atualizarApresentacao(){
-   campo.style.fontWeight=estado.bold?"bold":"normal";
-   campo.style.fontStyle=estado.italic?"italic":"normal";
-   campo.style.textAlign=estado.align;
-   impressao.style.fontWeight=estado.bold?"bold":"normal";
-   impressao.style.fontStyle=estado.italic?"italic":"normal";
-   impressao.style.textAlign=estado.align;
-   impressao.textContent=campo.value || "";
-   botoes.forEach(botao=>{
-     const comando=botao.dataset.command;
-     const ativo=comando==="bold" ? estado.bold :
-       comando==="italic" ? estado.italic :
-       alinhamentos[comando]===estado.align;
-     botao.setAttribute("aria-pressed",String(ativo));
-   });
+ function sincronizar(){
+   campo.value=limparHTML(editor.innerHTML);
+   impressao.innerHTML=campo.value;
+   editor.style.textAlign=alinhamento;
+   impressao.style.textAlign=alinhamento;
  }
 
  botoes.forEach(botao=>{
    botao.addEventListener("mousedown",evento=>evento.preventDefault());
    botao.addEventListener("click",()=>{
      const comando=botao.dataset.command;
-     if(comando==="bold") estado.bold=!estado.bold;
-     else if(comando==="italic") estado.italic=!estado.italic;
-     else if(alinhamentos[comando]) estado.align=alinhamentos[comando];
-     atualizarApresentacao();
-     campo.focus();
+     editor.focus();
+     if(comando==="bold" || comando==="italic"){
+       document.execCommand(comando,false,null);
+     }else if(alinhamentos[comando]){
+       alinhamento=alinhamentos[comando];
+       editor.style.textAlign=alinhamento;
+     }
+     sincronizar();
    });
  });
- campo.addEventListener("input",atualizarApresentacao);
- campo.addEventListener("change",atualizarApresentacao);
- window.addEventListener("beforeprint",atualizarApresentacao);
- atualizarApresentacao();
+
+ editor.addEventListener("input",sincronizar);
+ formulario.addEventListener("submit",sincronizar);
+ window.addEventListener("beforeprint",sincronizar);
+ sincronizar();
 })();
 </script>
 </body>
