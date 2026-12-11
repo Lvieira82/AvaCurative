@@ -292,11 +292,9 @@ class RetornoConsulta(models.Model):
     retorno_agendado = models.BooleanField(default=False)
     observacoes_email = models.TextField(blank=True, default="", verbose_name="Observações para este atendimento")
     registrado_em = models.DateTimeField(auto_now_add=True)
-    email_48h_enviado_em = models.DateTimeField(null=True, blank=True)
     email_vespera_enviado_em = models.DateTimeField(null=True, blank=True)
     email_dia_enviado_em = models.DateTimeField(null=True, blank=True)
     lembretes_suspensos = models.BooleanField(default=False, verbose_name="Lembretes desta consulta suspensos")
-    aviso_48h_estancado = models.BooleanField(default=False, verbose_name="Aviso informativo de 48h estancado")
 
     class Meta:
         ordering = ["-registrado_em"]

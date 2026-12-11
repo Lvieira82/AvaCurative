@@ -537,7 +537,7 @@ def marcar_retorno(request, id):
     if sem_retorno:
         messages.success(
             request,
-            "Registro salvo: não foi agendado retorno. A profissional receberá o informativo após 48 horas."
+            "Registro salvo: não foi agendado retorno. Nenhum lembrete de retorno será programado."
         )
     else:
         messages.success(
@@ -899,25 +899,6 @@ def suspender_lembretes_consulta(request, id):
          "paciente": retorno.consulta.paciente},
     )
 
-
-@login_required
-def estancar_aviso_informativo(request, id):
-    if request.method != "POST":
-        return redirect("detalhe_consulta", id=id)
-
-    retorno = get_object_or_404(
-        RetornoConsulta,
-        consulta_id=id,
-        profissional=request.user,
-    )
-    retorno.aviso_48h_estancado = True
-    retorno.save(update_fields=["aviso_48h_estancado"])
-    messages.success(
-        request,
-        "O aviso informativo recorrente desta consulta foi estancado. "
-        "Os lembretes de retorno e avisos de outras consultas permanecem independentes."
-    )
-    return redirect("detalhe_consulta", id=id)
 
 
 @login_required

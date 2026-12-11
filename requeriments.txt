@@ -5,3 +5,4 @@ python-decouple
 psycopg2-binary
 whitenoise
 Pillow
+APScheduler>=3.10,<4.0
