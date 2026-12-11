@@ -1,4 +1,5 @@
 from datetime import time, timedelta
+from html import escape
 
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives, get_connection
@@ -46,7 +47,7 @@ def montar_email(retorno, tipo):
     html_observacoes = ""
     if observacoes:
         itens = "".join(
-            f"<li>{linha.strip()}</li>"
+            f"<li>{escape(linha.strip())}</li>"
             for linha in observacoes.splitlines()
             if linha.strip()
         )
@@ -58,9 +59,9 @@ def montar_email(retorno, tipo):
     html = (
         "<div style='font-family:Arial,sans-serif;color:#24372c;line-height:1.6'>"
         "<h2 style='color:#16452f'>AVA Curativos</h2>"
-        f"<p>Olá, {nome_profissional}!</p>"
+        f"<p>Olá, {escape(nome_profissional)}!</p>"
         f"<p>{chamada}</p>"
-        f"<p><strong>Paciente:</strong> {nome_paciente}<br>"
+        f"<p><strong>Paciente:</strong> {escape(nome_paciente)}<br>"
         f"<strong>Data:</strong> {data}</p>"
         f"{html_observacoes}"
         "<p>AVA Curativos - Cuidado humanizado e seguro!</p></div>"
