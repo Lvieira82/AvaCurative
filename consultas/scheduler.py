@@ -6,7 +6,6 @@ evitar que processos independentes iniciem agendadores duplicados.
 
 import logging
 import os
-from datetime import datetime
 
 from apscheduler.schedulers.background import BackgroundScheduler
 from django.conf import settings
@@ -45,20 +44,6 @@ def iniciar_agendador():
     _scheduler = BackgroundScheduler(
         timezone=timezone.get_current_timezone(),
         daemon=True,
-    )
-    # Execução extraordinária de validação em 11/12/2026 às 10h10 (Brasília).
-    # Remover este agendamento temporário após o teste.
-    teste_automatico = timezone.make_aware(
-        datetime(2026, 12, 11, 10, 10),
-        timezone.get_current_timezone(),
-    )
-    _scheduler.add_job(
-        processar_lembretes,
-        trigger="date",
-        run_date=teste_automatico,
-        id="teste_automatico_20261211_1010",
-        replace_existing=True,
-        misfire_grace_time=60,
     )
     _scheduler.add_job(
         processar_lembretes,
