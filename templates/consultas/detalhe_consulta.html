@@ -173,28 +173,13 @@ Consulta
                 >{% if retorno %}{{ retorno.observacoes_email }}{% endif %}</textarea>
                 <small class="retorno-ajuda">Essas observações serão incluídas nos e-mails de lembrete como itens de checklist.</small>
                 <p class="retorno-ajuda">
-                    Os lembretes serão enviados ao e-mail da profissional: 20h na véspera e 08h no dia marcado. Também será enviado um informativo 48 horas após o registro da consulta.
+                    Os lembretes serão enviados ao e-mail da profissional: 21h na véspera e 09h no dia marcado.
                 </p>
                 <button type="submit" class="btn btn-marcar-retorno">Salvar retorno</button>
             </form>
         </details>
     </section>
 
-    {% if retorno and retorno.profissional_id == request.user.id %}
-    <section class="retorno-consulta-card">
-        <h3>📨 Aviso informativo após 48 horas</h3>
-        {% if retorno.aviso_48h_estancado %}
-            <p><strong>Este aviso foi estancado.</strong> Não serão enviados novos informativos recorrentes desta consulta.</p>
-        {% else %}
-            <p>Após completar 48 horas da consulta, o informativo será enviado a cada 8 horas, até ser estancado pela profissional.</p>
-            <form method="post" action="{% url 'estancar_aviso_informativo' consulta.id %}" onsubmit="return confirm('Estancar definitivamente o aviso informativo recorrente desta consulta?');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-marcar-retorno">Estancar aviso informativo</button>
-            </form>
-        {% endif %}
-        <small>Esta ação afeta somente o aviso informativo desta consulta. Os lembretes de retorno e os avisos de outras consultas permanecem independentes.</small>
-    </section>
-    {% endif %}
 
     {% if consulta.fotos.all %}
 
