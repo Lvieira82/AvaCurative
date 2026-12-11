@@ -20,11 +20,12 @@ _scheduler = None
 
 def processar_lembretes():
     """Executa o comando já responsável pelas regras e controle de duplicidade."""
-    logger.info("Iniciando processamento agendado de lembretes de retorno.")
+    logger.warning("INICIO: processamento agendado de lembretes de retorno.")
     try:
         call_command("enviar_lembretes_retorno")
+        logger.warning("FIM: processamento agendado de lembretes de retorno concluído.")
     except Exception:
-        logger.exception("Erro ao executar os lembretes de retorno.")
+        logger.exception("ERRO: falha ao executar os lembretes de retorno.")
 
 
 def iniciar_agendador():
@@ -71,7 +72,7 @@ def iniciar_agendador():
         misfire_grace_time=60 * 60,
     )
     _scheduler.start()
-    logger.info(
-        "Agendador interno iniciado. Lembretes programados diariamente às 09h e 21h (%s).",
+    logger.warning(
+        "AGENDADOR ATIVO: lembretes programados diariamente às 09h e 21h (%s).",
         timezone.get_current_timezone_name(),
     )
