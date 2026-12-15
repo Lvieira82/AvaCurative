@@ -42,6 +42,8 @@ def painel_gestao(request):
     hoje = timezone.localdate()
 
     total_pacientes = Paciente.objects.count()
+    total_pacientes_com_diabetes = Paciente.objects.filter(diabetes=True).count()
+    total_pacientes_com_hipertensao = Paciente.objects.filter(hipertensao=True).count()
     total_consultas = Consulta.objects.count()
     total_prescricoes = Prescricao.objects.count()
 
@@ -161,6 +163,8 @@ def painel_gestao(request):
         "gestao/painel.html",
         {
             "total_pacientes": total_pacientes,
+            "total_pacientes_com_diabetes": total_pacientes_com_diabetes,
+            "total_pacientes_com_hipertensao": total_pacientes_com_hipertensao,
             "total_consultas": total_consultas,
             "total_prescricoes": total_prescricoes,
             "total_consultas_mes": total_consultas_mes,
