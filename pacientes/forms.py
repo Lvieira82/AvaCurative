@@ -13,6 +13,8 @@ class PacienteForm(forms.ModelForm):
             'data_nascimento',
             'origem',
             'email',
+            'diabetes',
+            'hipertensao',
         ]
 
         widgets = {
