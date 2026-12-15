@@ -29,7 +29,7 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
     grupos = {}
 
     for lesao in LesaoAtendimento.objects.using(banco).order_by("pk").iterator():
-        chave = re.sub(r"\\s+", " ", (lesao.nome or "").strip()).casefold()
+        chave = re.sub(r"\s+", " ", (lesao.nome or "").strip()).casefold()
         if not chave:
             continue
         if chave not in grupos:
@@ -52,6 +52,18 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
         lesao.delete(using=banco)
 
 
+def restaurar_comorbidades_nas_consultas(apps, schema_editor):
+    Paciente = apps.get_model("pacientes", "Paciente")
+    Consulta = apps.get_model("consultas", "Consulta")
+    banco = schema_editor.connection.alias
+
+    for paciente in Paciente.objects.using(banco).all().iterator():
+        Consulta.objects.using(banco).filter(paciente_id=paciente.pk).update(
+            diabetes=paciente.diabetes,
+            hipertensao=paciente.hipertensao,
+        )
+
+
 class Migration(migrations.Migration):
 
     dependencies = [
@@ -62,7 +74,7 @@ class Migration(migrations.Migration):
     operations = [
         migrations.RunPython(
             migrar_comorbidades_e_unificar_lesoes,
-            migrations.RunPython.noop,
+            restaurar_comorbidades_nas_consultas,
         ),
         migrations.RemoveField(
             model_name="consulta",
