@@ -47,7 +47,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </style>
 </head>
 <body>
-<div class="barra-acoes">
+<form method="post" id="formPrescricao" class="form-prescricao">
+ {% csrf_token %}
+ <div class="barra-acoes">
  <a href="javascript:history.back()" class="btn-voltar-tela">← Voltar</a>
  <button type="submit" form="formPrescricao" class="btn-salvar">💾 Salvar Prescrição</button>
  <span class="separador-acoes" aria-hidden="true"></span>
@@ -73,9 +75,8 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
  </div>
  <div class="linha"></div>
- <form method="post" id="formPrescricao" class="form-prescricao">
-  {% csrf_token %}
   {{ form.texto }}
+  {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
   <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true"></div>
   <div class="texto-impressao" id="textoImpressao"></div>
  </form>
@@ -89,6 +90,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   <img src="{% static 'img/folha_base.png' %}" class="folha-base" alt="">
  </div>
 </div>
+</form>
 <script>
 (function(){
  const campo=document.getElementById("id_texto");
@@ -191,7 +193,10 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
    sincronizar();
  });
  editor.addEventListener("input",sincronizar);
- formulario.addEventListener("submit",sincronizar);
+ formulario.addEventListener("submit",function(){
+   // Atualiza o textarea oculto imediatamente antes de o navegador serializar o POST.
+   sincronizar();
+ });
  window.addEventListener("beforeprint",sincronizar);
  sincronizar();
 })();
