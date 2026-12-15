@@ -19,6 +19,7 @@ from .models import Consulta, AuditoriaConsulta
 from .models import Consulta, AuditoriaConsulta, FotoConsulta, Prescricao, RetornoConsulta
 from django.utils import timezone
 from django.contrib import messages
+from django.db import transaction
 from .forms import ConsultaForm, PrescricaoForm
 
 
@@ -307,39 +308,35 @@ def editar_consulta(request, id):
             return redirect("editar_consulta", id=consulta.id)
 
         if form.is_valid():
-            consulta_atualizada = form.save(commit=False)
-            consulta_atualizada.descricao = (
-                consulta_atualizada.anamnese or ""
-            )
-
-            consulta_atualizada.status = "DEFINITIVA"
-            consulta_atualizada.finalizada_em = timezone.now()
-            consulta_atualizada.finalizada_por = request.user
-            consulta_atualizada.save()
-            form.save_m2m()
-
-            for foto in fotos_novas:
-                FotoConsulta.objects.create(
-                    consulta=consulta_atualizada,
-                    imagem=foto
+            with transaction.atomic():
+                consulta_atualizada = form.save(commit=False)
+                consulta_atualizada.descricao = (
+                    consulta_atualizada.anamnese or ""
                 )
+                consulta_atualizada.status = "DEFINITIVA"
+                consulta_atualizada.finalizada_em = timezone.now()
+                consulta_atualizada.finalizada_por = request.user
+                consulta_atualizada.save()
+                form.save_m2m()
 
-            AuditoriaConsulta.objects.create(
-                consulta=consulta_atualizada,
-                usuario=request.user,
-                descricao_anterior=consulta_antiga.descricao,
-                descricao_nova=consulta_atualizada.descricao,
-                diabetes_anterior=consulta_antiga.diabetes,
-                diabetes_novo=consulta_atualizada.diabetes,
-                hipertensao_anterior=consulta_antiga.hipertensao,
-                hipertensao_novo=consulta_atualizada.hipertensao,
-                doenca_cronica_anterior=(
-                    consulta_antiga.doenca_cronica
-                ),
-                doenca_cronica_novo=(
-                    consulta_atualizada.doenca_cronica
-                ),
-            )
+                for foto in fotos_novas:
+                    FotoConsulta.objects.create(
+                        consulta=consulta_atualizada,
+                        imagem=foto
+                    )
+
+                AuditoriaConsulta.objects.create(
+                    consulta=consulta_atualizada,
+                    usuario=request.user,
+                    descricao_anterior=consulta_antiga.descricao,
+                    descricao_nova=consulta_atualizada.descricao,
+                    diabetes_anterior=consulta_antiga.diabetes,
+                    diabetes_novo=consulta_atualizada.diabetes,
+                    hipertensao_anterior=consulta_antiga.hipertensao,
+                    hipertensao_novo=consulta_atualizada.hipertensao,
+                    doenca_cronica_anterior=consulta_antiga.doenca_cronica,
+                    doenca_cronica_novo=consulta_atualizada.doenca_cronica,
+                )
 
             messages.success(
                 request,
