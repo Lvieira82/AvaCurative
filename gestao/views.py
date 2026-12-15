@@ -89,6 +89,7 @@ def painel_gestao(request):
     consultas_com_lesao = Consulta.objects.filter(
         status="DEFINITIVA",
         lesoes__isnull=False,
+        paciente__isnull=False,
     )
 
     lesoes_qs = (
