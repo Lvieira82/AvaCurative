@@ -115,6 +115,13 @@ Nova Consulta
     >
         {% csrf_token %}
 
+        {% if form.errors %}
+            <div class="alerta" role="alert" style="margin:12px 0;padding:12px;border:1px solid #b94a48;border-radius:8px;background:#fff4f2;color:#842029;">
+                <strong>Não foi possível salvar a consulta. Corrija os campos abaixo:</strong>
+                {{ form.errors }}
+            </div>
+        {% endif %}
+
         <div class="barra-formatacao-consulta" role="toolbar" aria-label="Formatação dos campos da consulta">
             <button type="button" class="btn-formatar" data-format="bold" title="Negrito" aria-label="Negrito" aria-pressed="false"><strong>B</strong></button>
             <button type="button" class="btn-formatar" data-format="italic" title="Itálico" aria-label="Itálico" aria-pressed="false"><em>I</em></button>
@@ -170,6 +177,10 @@ Nova Consulta
             <label class="check-card">
                 {{ form.hipertensao }}
                 <span>HAS</span>
+            </label>
+            <label class="check-card">
+                {{ form.doenca_cronica }}
+                <span>Doença crônica</span>
             </label>
         </div>
 
