@@ -53,15 +53,6 @@ class Consulta(models.Model):
         null=True
     )
 
-    diabetes = models.BooleanField(
-        default=False
-    )
-
-    hipertensao = models.BooleanField(
-        default=False,
-        verbose_name="Hipertenso"
-    )
-
     doenca_cronica = models.BooleanField(
         default=False,
         verbose_name="Doença crônica"
