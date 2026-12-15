@@ -18,8 +18,6 @@ class ConsultaForm(forms.ModelForm):
             "diagnostico_clinico",
             "anamnese",
             "conduta",
-            "diabetes",
-            "hipertensao",
             "doenca_cronica",
         ]
 
