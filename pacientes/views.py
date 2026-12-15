@@ -28,12 +28,7 @@ def cadastrar_paciente(request):
         if form.is_valid():
             paciente = form.save()
             if request.POST.get('acao') == 'salvar_consultar':
-                consulta = Consulta.objects.create(
-                    paciente=paciente,
-                    status="RASCUNHO",
-                    descricao="",
-                )
-                return redirect('editar_consulta', id=consulta.id)
+                return redirect('nova_consulta', paciente_id=paciente.id)
             return redirect('home')
 
     else:
@@ -161,12 +156,7 @@ def editar_paciente(request, id):
             from django.contrib import messages
             messages.success(request, "Cadastro do paciente atualizado.")
             if request.POST.get('acao') == 'salvar_consultar':
-                consulta = Consulta.objects.create(
-                    paciente=paciente,
-                    status="RASCUNHO",
-                    descricao="",
-                )
-                return redirect('editar_consulta', id=consulta.id)
+                return redirect('nova_consulta', paciente_id=paciente.id)
             return redirect("arquivo_paciente", id=paciente.id)
     else:
         form = PacienteForm(instance=paciente)
