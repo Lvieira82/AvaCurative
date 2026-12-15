@@ -94,7 +94,7 @@ def painel_gestao(request):
     lesoes_qs = (
         LesaoAtendimento.objects
         .filter(ativo=True, consultas__status="DEFINITIVA")
-        .annotate(total=Count("consultas", distinct=True))
+        .annotate(total=Count("consultas__paciente", distinct=True))
         .order_by("-total", "nome")
     )
 
@@ -118,19 +118,24 @@ def painel_gestao(request):
         )
         lesoes_diabetes_labels.append(lesao.nome)
         lesoes_diabetes_sim.append(
-            consultas_lesao.filter(diabetes=True).count()
+            consultas_lesao.filter(paciente__diabetes=True).values("paciente_id").distinct().count()
         )
         lesoes_diabetes_nao.append(
-            consultas_lesao.filter(diabetes=False).count()
+            consultas_lesao.filter(paciente__diabetes=False).values("paciente_id").distinct().count()
         )
 
-    total_consultas_com_lesao = consultas_com_lesao.distinct().count()
-    total_com_diabetes = consultas_com_lesao.filter(
-        diabetes=True
-    ).distinct().count()
-    total_sem_diabetes = consultas_com_lesao.filter(
-        diabetes=False
-    ).distinct().count()
+    # Indicadores de comorbidade contam pessoas únicas, não consultas.
+    total_consultas_com_lesao = (
+        consultas_com_lesao.values("paciente_id").distinct().count()
+    )
+    total_com_diabetes = (
+        consultas_com_lesao.filter(paciente__diabetes=True)
+        .values("paciente_id").distinct().count()
+    )
+    total_sem_diabetes = (
+        consultas_com_lesao.filter(paciente__diabetes=False)
+        .values("paciente_id").distinct().count()
+    )
 
     origem_qs = (
         Paciente.objects
