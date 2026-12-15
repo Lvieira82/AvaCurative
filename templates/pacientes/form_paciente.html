@@ -50,9 +50,11 @@
         <button type="submit" name="acao" value="salvar">
             {% if edicao %}💾 Salvar Alterações{% else %}💾 Salvar Paciente{% endif %}
         </button>
+        {% if not edicao %}
         <button type="submit" name="acao" value="salvar_consultar" class="btn-salvar-consultar">
             🩺 Salvar e consultar
         </button>
+        {% endif %}
     </form>
 
 </div>
