@@ -1,4 +1,5 @@
 import re
+import unicodedata
 
 from django.db import migrations
 
@@ -30,7 +31,12 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
 
     # Materializa antes das exclusões para não alterar o cursor em iteração.
     for lesao in list(LesaoAtendimento.objects.using(banco).order_by("pk")):
-        chave = re.sub(r"\s+", " ", (lesao.nome or "").strip()).casefold()
+        nome_normalizado = unicodedata.normalize("NFKD", (lesao.nome or "").strip())
+        nome_sem_acentos = "".join(
+            caractere for caractere in nome_normalizado
+            if not unicodedata.combining(caractere)
+        )
+        chave = re.sub(r"\s+", " ", nome_sem_acentos).casefold()
         if not chave:
             continue
         if chave not in grupos:
@@ -38,6 +44,11 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
             continue
 
         principal = grupos[chave]
+        # Se a entrada duplicada estiver ativa e a principal inativa,
+        # mantém o tipo disponível no formulário após a consolidação.
+        if lesao.ativo and not principal.ativo:
+            principal.ativo = True
+            principal.save(using=banco, update_fields=["ativo"])
         vinculacoes = list(
             Through.objects.using(banco).filter(
                 **{source_field + "_id": lesao.pk}
