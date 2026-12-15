@@ -65,6 +65,14 @@
             </div>
         </div>
         <div class="card-resumo">
+            <div class="icone-card azul">🩸</div>
+            <div><h2>{{ total_pacientes_com_diabetes }}</h2><p>Pacientes com DM</p></div>
+        </div>
+        <div class="card-resumo">
+            <div class="icone-card verde">❤️</div>
+            <div><h2>{{ total_pacientes_com_hipertensao }}</h2><p>Pacientes com HAS</p></div>
+        </div>
+        <div class="card-resumo">
             <div class="icone-card amarelo">❌</div>
             <div><h2>{{ total_canceladas }}</h2><p>Consultas canceladas</p></div>
         </div>
@@ -90,7 +98,7 @@
                 </div>
                 <div id="legendaTiposLesoes" class="legenda-clinica"></div>
             </div>
-            <p class="indicador-clinico-nota">Percentuais calculados sobre o total de registros de lesões em consultas definitivas. Uma consulta pode conter mais de um tipo.</p>
+            <p class="indicador-clinico-nota">Cada tipo conta pacientes únicos com aquela lesão em consultas definitivas. Um paciente pode aparecer em mais de um tipo.</p>
         </article>
 
         <article class="indicador-clinico-card">
@@ -111,7 +119,7 @@
             <div class="indicador-diabetes-resumo">
                 <div class="diabetes-total">
                     <strong>{{ total_consultas_com_lesao }}</strong>
-                    <span>consultas com lesão</span>
+                    <span>pacientes únicos com lesão</span>
                 </div>
                 <div class="diabetes-legenda-resumo">
                     <span><i class="legenda-cor diabetes-sim"></i>Com diabetes: <strong>{{ total_com_diabetes }}</strong></span>
@@ -121,7 +129,7 @@
             <div class="indicador-diabetes-grafico">
                 <canvas id="graficoLesaoDiabetes" aria-label="Comparação de lesões em pacientes com e sem diabetes"></canvas>
             </div>
-            <p class="indicador-clinico-nota">Quantidade de consultas definitivas por tipo de lesão, separadas pelo registro de diabetes.</p>
+            <p class="indicador-clinico-nota">Quantidade de pacientes únicos por tipo de lesão, separada pelo registro de diabetes no cadastro.</p>
         </article>
     </section>
 

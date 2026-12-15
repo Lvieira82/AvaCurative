@@ -42,6 +42,8 @@ def painel_gestao(request):
     hoje = timezone.localdate()
 
     total_pacientes = Paciente.objects.count()
+    total_pacientes_com_diabetes = Paciente.objects.filter(diabetes=True).count()
+    total_pacientes_com_hipertensao = Paciente.objects.filter(hipertensao=True).count()
     total_consultas = Consulta.objects.count()
     total_prescricoes = Prescricao.objects.count()
 
@@ -89,12 +91,13 @@ def painel_gestao(request):
     consultas_com_lesao = Consulta.objects.filter(
         status="DEFINITIVA",
         lesoes__isnull=False,
+        paciente__isnull=False,
     )
 
     lesoes_qs = (
         LesaoAtendimento.objects
         .filter(ativo=True, consultas__status="DEFINITIVA")
-        .annotate(total=Count("consultas", distinct=True))
+        .annotate(total=Count("consultas__paciente", distinct=True))
         .order_by("-total", "nome")
     )
 
@@ -118,19 +121,24 @@ def painel_gestao(request):
         )
         lesoes_diabetes_labels.append(lesao.nome)
         lesoes_diabetes_sim.append(
-            consultas_lesao.filter(diabetes=True).count()
+            consultas_lesao.filter(paciente__diabetes=True).values("paciente_id").distinct().count()
         )
         lesoes_diabetes_nao.append(
-            consultas_lesao.filter(diabetes=False).count()
+            consultas_lesao.filter(paciente__diabetes=False).values("paciente_id").distinct().count()
         )
 
-    total_consultas_com_lesao = consultas_com_lesao.distinct().count()
-    total_com_diabetes = consultas_com_lesao.filter(
-        diabetes=True
-    ).distinct().count()
-    total_sem_diabetes = consultas_com_lesao.filter(
-        diabetes=False
-    ).distinct().count()
+    # Indicadores de comorbidade contam pessoas únicas, não consultas.
+    total_consultas_com_lesao = (
+        consultas_com_lesao.values("paciente_id").distinct().count()
+    )
+    total_com_diabetes = (
+        consultas_com_lesao.filter(paciente__diabetes=True)
+        .values("paciente_id").distinct().count()
+    )
+    total_sem_diabetes = (
+        consultas_com_lesao.filter(paciente__diabetes=False)
+        .values("paciente_id").distinct().count()
+    )
 
     origem_qs = (
         Paciente.objects
@@ -155,6 +163,8 @@ def painel_gestao(request):
         "gestao/painel.html",
         {
             "total_pacientes": total_pacientes,
+            "total_pacientes_com_diabetes": total_pacientes_com_diabetes,
+            "total_pacientes_com_hipertensao": total_pacientes_com_hipertensao,
             "total_consultas": total_consultas,
             "total_prescricoes": total_prescricoes,
             "total_consultas_mes": total_consultas_mes,

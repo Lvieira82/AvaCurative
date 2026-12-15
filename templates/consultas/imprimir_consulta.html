@@ -81,7 +81,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <div class="linha"></div>
  {% if consulta.anamnese %}<div class="secao"><h3>• ANAMNESE</h3><div class="texto">{{ consulta.anamnese|linebreaksbr }}</div></div>{% endif %}
  {% if consulta.conduta %}<div class="secao"><h3>• OUTRAS CONDUTAS</h3><div class="texto">{{ consulta.conduta|linebreaksbr }}</div></div>{% endif %}
- <div class="marcadores-clinicos">{% if consulta.diabetes %}<span>DM</span>{% endif %}{% if consulta.hipertensao %}<span>HAS</span>{% endif %}</div>
+ <div class="marcadores-clinicos">{% if paciente.diabetes %}<span>DM</span>{% endif %}{% if paciente.hipertensao %}<span>HAS</span>{% endif %}</div>
  {% if fotos %}<div class="fotos">{% for foto in fotos %}<img src="{{ foto.imagem.url }}" alt="Foto da consulta">{% endfor %}</div>{% endif %}
  <div class="rodape-final">
   <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>

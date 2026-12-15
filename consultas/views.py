@@ -329,10 +329,6 @@ def editar_consulta(request, id):
                 usuario=request.user,
                 descricao_anterior=consulta_antiga.descricao,
                 descricao_nova=consulta_atualizada.descricao,
-                diabetes_anterior=consulta_antiga.diabetes,
-                diabetes_novo=consulta_atualizada.diabetes,
-                hipertensao_anterior=consulta_antiga.hipertensao,
-                hipertensao_novo=consulta_atualizada.hipertensao,
                 doenca_cronica_anterior=(
                     consulta_antiga.doenca_cronica
                 ),
@@ -810,8 +806,6 @@ def _dados_consulta_do_post(request):
         "diagnostico_clinico",
         "anamnese",
         "conduta",
-        "diabetes",
-        "hipertensao",
         "doenca_cronica",
     ]
 
@@ -820,7 +814,7 @@ def _dados_consulta_do_post(request):
 
     for campo in campos:
         if campo in request.POST:
-            if campo in ("diabetes", "hipertensao", "doenca_cronica"):
+            if campo == "doenca_cronica":
                 dados[campo] = request.POST.get(campo) in ("on", "true", "1")
             else:
                 dados[campo] = request.POST.get(campo, "")

@@ -17,8 +17,8 @@ Nova Consulta
 .form-card.profissional .campo-conduta{min-height:95px;height:95px;}
 .form-card.profissional .checkbox-grid{margin-top:4px;margin-bottom:4px;}
 .form-card.profissional button[type="submit"]{padding:11px 16px;font-size:14px;}
-.barra-formatacao-consulta{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:8px;margin:2px 0 8px;background:#f3f5f2;border:1px solid #dce4dc;border-radius:8px;}
-.barra-formatacao-consulta .btn-formatar{background:#fff;color:#173f2b;border:1px solid #c8d4ca;border-radius:7px;min-width:38px;padding:8px 11px;cursor:pointer;font-size:14px;font-weight:bold;}
+.barra-formatacao-consulta{display:flex;align-items:center;flex-wrap:nowrap;gap:6px;padding:8px;margin:2px 0 8px;background:#f3f5f2;border:1px solid #dce4dc;border-radius:8px;overflow-x:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;}
+.barra-formatacao-consulta .btn-formatar{background:#fff;color:#173f2b;border:1px solid #c8d4ca;border-radius:7px;min-width:42px;flex:0 0 auto;padding:8px 11px;cursor:pointer;font-size:14px;font-weight:bold;}
 .barra-formatacao-consulta .btn-formatar:hover,.barra-formatacao-consulta .btn-formatar:focus{background:#e5eee6;}
 .barra-formatacao-consulta .btn-formatar[aria-pressed="true"]{background:#dce9dd;border-color:#315c35;}
 .barra-formatacao-consulta .separador{width:1px;height:26px;background:#ccd4cc;margin:0 2px;}
@@ -88,8 +88,11 @@ Nova Consulta
  .form-card.profissional .campo-anamnese{min-height:240px;height:240px;}
  .form-card.profissional .campo-diagnostico{min-height:54px;height:54px;}
  .form-card.profissional .campo-conduta{min-height:90px;height:90px;}
- .barra-formatacao-consulta{gap:5px;padding:6px;}
- .barra-formatacao-consulta .btn-formatar{min-width:35px;padding:8px;}
+ .barra-formatacao-consulta{display:flex;flex-wrap:nowrap;gap:5px;padding:6px;margin:2px 0 8px;overflow-x:auto;}
+ .barra-formatacao-consulta .btn-formatar{flex:0 0 42px;min-width:42px;min-height:40px;padding:8px 5px;font-size:15px;}
+ .barra-formatacao-consulta .separador{flex:0 0 1px;}
+ .form-card.profissional{width:100%;max-width:100%;padding:14px;}
+
 }
 </style>
 
@@ -124,7 +127,11 @@ Nova Consulta
             <button type="button" class="btn-formatar" data-format="right" title="Alinhar à direita" aria-label="Alinhar à direita" aria-pressed="false">☷</button>
             <button type="button" class="btn-formatar" data-format="justify" title="Justificar" aria-label="Justificar" aria-pressed="false">▤</button>
         </div>
-        <p class="aviso-formatacao">Selecione primeiro o campo que deseja formatar. Os botões ajustam a apresentação do texto enquanto você preenche.</p>
+        <p class="aviso-formatacao">Selecione o campo de texto. A barra horizontal acima permite formatar sem ocupar espaço excessivo no celular.</p>
+        <div class="marcadores-consulta" style="margin:4px 0 10px;">
+            {% if paciente.diabetes %}<span>DM</span>{% endif %}
+            {% if paciente.hipertensao %}<span>HAS</span>{% endif %}
+        </div>
 
         <section class="lesoes-consulta-section">
             <div class="lesoes-consulta-titulo">
@@ -161,17 +168,6 @@ Nova Consulta
 
         <label for="{{ form.conduta.id_for_label }}">Outras condutas</label>
         {{ form.conduta }}
-
-        <div class="checkbox-grid">
-            <label class="check-card">
-                {{ form.diabetes }}
-                <span>DM</span>
-            </label>
-            <label class="check-card">
-                {{ form.hipertensao }}
-                <span>HAS</span>
-            </label>
-        </div>
 
         {% if editando and consulta.fotos.all %}
             <label>Fotos já anexadas:</label>

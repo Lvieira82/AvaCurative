@@ -3,6 +3,14 @@
 {% block title %}{% if edicao %}Editar Paciente{% else %}Novo Paciente{% endif %}{% endblock %}
 
 {% block content %}
+<style>
+.comorbidades-paciente{border:1px solid #d9dfd6;border-left:4px solid #c8a653;border-radius:12px;padding:14px;margin:8px 0;}
+.comorbidades-paciente legend{font-weight:700;color:#174b34;padding:0 6px;}
+.comorbidades-paciente p{font-size:13px;color:#68756b;margin:0 0 10px;}
+.comorbidades-paciente .check-card{display:flex;align-items:center;gap:10px;padding:9px 0;}
+.comorbidades-paciente input[type=checkbox]{width:20px;height:20px;}
+.btn-salvar-consultar{background:#315c35!important;}
+</style>
 
 <div class="form-card profissional">
 
@@ -32,9 +40,21 @@
         <label>Email:</label>
         {{ form.email }}
 
-        <button type="submit">
+        <fieldset class="comorbidades-paciente">
+            <legend>Comorbidades do paciente</legend>
+            <p>Registre uma única vez no cadastro. Essas informações serão consideradas em todas as consultas e nos indicadores.</p>
+            <label class="check-card">{{ form.diabetes }} <span>Diabetes (DM)</span></label>
+            <label class="check-card">{{ form.hipertensao }} <span>Hipertensão arterial (HAS)</span></label>
+        </fieldset>
+
+        <button type="submit" name="acao" value="salvar">
             {% if edicao %}💾 Salvar Alterações{% else %}💾 Salvar Paciente{% endif %}
         </button>
+        {% if not edicao %}
+        <button type="submit" name="acao" value="salvar_consultar" class="btn-salvar-consultar">
+            🩺 Salvar e consultar
+        </button>
+        {% endif %}
     </form>
 
 </div>
