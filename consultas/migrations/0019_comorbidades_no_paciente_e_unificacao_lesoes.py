@@ -44,17 +44,10 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
         for consulta_id in vinculacoes.iterator():
             Through.objects.using(banco).get_or_create(
                 **{
-                    source_field + "_id": lesao.pk,
-                    target_field + "_id": consulta_id,
-                },
-                defaults={},
-            )
-            Through.objects.using(banco).filter(
-                **{
-                    source_field + "_id": lesao.pk,
+                    source_field + "_id": principal.pk,
                     target_field + "_id": consulta_id,
                 }
-            ).update(**{source_field + "_id": principal.pk})
+            )
 
         lesao.delete(using=banco)
 
