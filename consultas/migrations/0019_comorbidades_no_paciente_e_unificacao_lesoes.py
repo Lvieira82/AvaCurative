@@ -28,7 +28,8 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
     target_field = Consulta.lesoes.field.m2m_field_name()
     grupos = {}
 
-    for lesao in LesaoAtendimento.objects.using(banco).order_by("pk").iterator():
+    # Materializa antes das exclusões para não alterar o cursor em iteração.
+    for lesao in list(LesaoAtendimento.objects.using(banco).order_by("pk")):
         chave = re.sub(r"\s+", " ", (lesao.nome or "").strip()).casefold()
         if not chave:
             continue
@@ -37,11 +38,13 @@ def migrar_comorbidades_e_unificar_lesoes(apps, schema_editor):
             continue
 
         principal = grupos[chave]
-        vinculacoes = Through.objects.using(banco).filter(
-            **{source_field + "_id": lesao.pk}
-        ).values_list(target_field + "_id", flat=True)
+        vinculacoes = list(
+            Through.objects.using(banco).filter(
+                **{source_field + "_id": lesao.pk}
+            ).values_list(target_field + "_id", flat=True)
+        )
 
-        for consulta_id in vinculacoes.iterator():
+        for consulta_id in vinculacoes:
             Through.objects.using(banco).get_or_create(
                 **{
                     source_field + "_id": principal.pk,
