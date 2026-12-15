@@ -17,6 +17,8 @@ class Paciente(models.Model):
     data_nascimento = models.DateField()
     origem = models.CharField(max_length=20, choices=ORIGEM_CHOICES)
     email = models.EmailField(blank=True, null=True)
+    diabetes = models.BooleanField(default=False, verbose_name="Diabetes (DM)")
+    hipertensao = models.BooleanField(default=False, verbose_name="Hipertensão arterial (HAS)")
 
     criado_em = models.DateTimeField(auto_now_add=True)
 
