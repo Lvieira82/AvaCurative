@@ -1,6 +1,8 @@
 from django.shortcuts import render
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.contrib import messages
+from django.db import transaction
 from .models import Paciente
 from .forms import PacienteForm
 from django.http import JsonResponse
@@ -54,7 +56,7 @@ def buscar_paciente(request):
     termo = request.GET.get("q", "").strip()
     modo = request.GET.get("modo", "alfabetica")
 
-    pacientes = Paciente.objects.all()
+    pacientes = Paciente.objects.filter(ativo=True)
 
     if termo:
         pacientes = pacientes.filter(nome__icontains=termo)
@@ -94,7 +96,7 @@ def autocomplete_pacientes(request):
 
     pacientes = (
         Paciente.objects
-        .filter(nome__icontains=termo)
+        .filter(ativo=True, nome__icontains=termo)
         .order_by("nome")[:10]
     )
 
@@ -195,3 +197,38 @@ def editar_paciente(request, id):
     else:
         form = PacienteForm(instance=paciente)
     return render(request, "pacientes/form_paciente.html", {"form": form, "paciente": paciente, "edicao": True})
+
+
+@login_required
+def alterar_status_paciente(request, id):
+    if request.method != "POST":
+        return redirect("arquivo_paciente", id=id)
+    paciente = get_object_or_404(Paciente, id=id)
+    acao = request.POST.get("acao")
+    if acao == "inativar":
+        paciente.ativo = False
+        paciente.save(update_fields=["ativo"])
+        messages.success(request, "Cadastro inativado. O histórico clínico foi preservado.")
+    elif acao == "reativar":
+        paciente.ativo = True
+        paciente.save(update_fields=["ativo"])
+        messages.success(request, "Cadastro reativado.")
+    else:
+        messages.error(request, "Ação inválida.")
+    return redirect("arquivo_paciente", id=paciente.id)
+
+
+@login_required
+def excluir_paciente(request, id):
+    paciente = get_object_or_404(Paciente, id=id)
+    if request.method == "POST":
+        if (request.POST.get("confirmacao", "").strip() != "EXCLUIR"
+                or request.POST.get("nome_confirmado", "").strip().casefold() != paciente.nome.casefold()):
+            messages.error(request, "Exclusão não realizada. Confirme o nome completo e digite EXCLUIR.")
+            return redirect("arquivo_paciente", id=paciente.id)
+        nome = paciente.nome
+        with transaction.atomic():
+            paciente.delete()
+        messages.success(request, f'O cadastro de "{nome}" e seus registros vinculados foram excluídos definitivamente.')
+        return redirect("buscar_paciente")
+    return render(request, "pacientes/confirmar_exclusao.html", {"paciente": paciente})
