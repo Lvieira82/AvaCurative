@@ -4,6 +4,32 @@
 
 {% block content %}
 
+<style>
+.botoes-cadastro-paciente {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+.botoes-cadastro-paciente button {
+    flex: 1 1 240px;
+    min-height: 46px;
+}
+.botoes-cadastro-paciente .btn-salvar-consultar {
+    background: #315c35;
+    color: #fff;
+}
+@media (max-width: 600px) {
+    .botoes-cadastro-paciente {
+        flex-direction: column;
+    }
+    .botoes-cadastro-paciente button {
+        width: 100%;
+    }
+}
+</style>
+
+
 <div class="form-card profissional">
 
     <div class="form-title">
