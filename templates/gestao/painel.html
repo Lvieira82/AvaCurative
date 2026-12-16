@@ -81,7 +81,7 @@
                 </svg>
                 <div>
                     <h2>Tipos de lesões</h2>
-                    <p>Distribuição das lesões atendidas</p>
+                    <p>Distribuição de pacientes por tipo de lesão</p>
                 </div>
             </div>
             <div class="indicador-clinico-conteudo indicador-pizza-conteudo">
@@ -90,7 +90,7 @@
                 </div>
                 <div id="legendaTiposLesoes" class="legenda-clinica"></div>
             </div>
-            <p class="indicador-clinico-nota">Percentuais calculados sobre o total de registros de lesões em consultas definitivas. Uma consulta pode conter mais de um tipo.</p>
+            <p class="indicador-clinico-nota">Percentuais calculados sobre pacientes únicos com cada tipo de lesão. Um paciente pode ter mais de um tipo.</p>
         </article>
 
         <article class="indicador-clinico-card">
@@ -111,7 +111,7 @@
             <div class="indicador-diabetes-resumo">
                 <div class="diabetes-total">
                     <strong>{{ total_consultas_com_lesao }}</strong>
-                    <span>consultas com lesão</span>
+                    <span>pacientes com lesão</span>
                 </div>
                 <div class="diabetes-legenda-resumo">
                     <span><i class="legenda-cor diabetes-sim"></i>Com diabetes: <strong>{{ total_com_diabetes }}</strong></span>
@@ -121,7 +121,7 @@
             <div class="indicador-diabetes-grafico">
                 <canvas id="graficoLesaoDiabetes" aria-label="Comparação de lesões em pacientes com e sem diabetes"></canvas>
             </div>
-            <p class="indicador-clinico-nota">Quantidade de consultas definitivas por tipo de lesão, separadas pelo registro de diabetes.</p>
+            <p class="indicador-clinico-nota">Quantidade de pacientes únicos por tipo de lesão, separados pelo registro de diabetes.</p>
         </article>
     </section>
 
