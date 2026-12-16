@@ -19,7 +19,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .label{color:#4f6842;font-weight:bold;}
 .linha{width:100%;border-top:2px solid #4f6842;margin:10px 0 12px;}
 .form-prescricao{width:100%;}
-#id_texto{display:none !important;}
+#id_texto{position:absolute !important;left:-10000px !important;width:1px !important;height:1px !important;opacity:0 !important;}
 .editor-prescricao{display:block;width:100%;min-height:145mm;height:145mm;overflow:auto;border:1px solid #d6d6d6;outline:none;resize:vertical;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;background:transparent;padding:10px;color:#111;text-align:left;white-space:pre-wrap;overflow-wrap:break-word;}
 .editor-prescricao:focus{border-color:#8aa58d;box-shadow:0 0 0 1px #8aa58d;}
 .texto-impressao{display:none;width:100%;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;white-space:pre-wrap;overflow-wrap:break-word;word-break:normal;text-align:left;font-weight:normal;font-style:normal;}
@@ -77,7 +77,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <div class="linha"></div>
   {{ form.texto }}
   {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
-  <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true"></div>
+  <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da prescrição"></div>
   <div class="texto-impressao" id="textoImpressao"></div>
  <div class="rodape-final">
   <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
@@ -91,143 +91,137 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </div>
 </form>
 <script>
-(function(){
- const campo=document.getElementById("id_texto");
- const editor=document.getElementById("editorPrescricao");
- const impressao=document.getElementById("textoImpressao");
- const formulario=document.getElementById("formPrescricao");
- const botoes=document.querySelectorAll(".barra-acoes .btn-formatar");
- const botaoSalvar=document.querySelector(".btn-salvar");
- if(!campo || !editor || !impressao || !formulario) return;
+(function () {
+    "use strict";
 
- // O campo real do Django fica oculto; a validação nativa não pode bloqueá-lo antes da sincronização.
- campo.removeAttribute("required");
+    const form = document.getElementById("formPrescricao");
+    const campo = document.getElementById("id_texto");
+    const editor = document.getElementById("editorPrescricao");
+    const impressao = document.getElementById("textoImpressao");
 
- // Aceita somente formatação básica, removendo scripts, atributos e elementos perigosos.
- function limparHTML(html){
-   const doc=new DOMParser().parseFromString(html,"text/html");
-   const permitidas=["B","STRONG","I","EM","BR","DIV","P"];
-   function limpar(no){
-     [...no.childNodes].forEach(filho=>{
-       if(filho.nodeType===Node.ELEMENT_NODE){
-         if(!permitidas.includes(filho.tagName)){
-           filho.replaceWith(document.createTextNode(filho.textContent || ""));
-         }else{
-           const alinhamento=filho.tagName==="DIV" || filho.tagName==="P" ? filho.style.textAlign : "";
-           [...filho.attributes].forEach(attr=>filho.removeAttribute(attr.name));
-           if(["left","center","right","justify"].includes(alinhamento)) filho.style.textAlign=alinhamento;
-           limpar(filho);
-         }
-       }else if(filho.nodeType===Node.COMMENT_NODE){
-         filho.remove();
-       }
-     });
-   }
-   limpar(doc.body);
-   return doc.body.innerHTML;
- }
+    if (!form || !campo || !editor || !impressao) {
+        console.error("Editor de prescrição: elementos obrigatórios não encontrados.");
+        return;
+    }
 
- // Carrega texto antigo como texto simples; conteúdo HTML salvo anteriormente é higienizado.
- const inicial=(campo.value || "").trim();
- if(inicial.startsWith("<") && inicial.includes(">")){
-   editor.innerHTML=limparHTML(inicial);
- }else{
-   editor.innerHTML=(campo.value || "").split(/\r?\n/).map(linha=>"<div>"+linha.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;")+"</div>").join("");
- }
+    // O textarea gerado pelo Django é o campo efetivamente enviado no POST.
+    // Ele fica fora da tela, mas permanece habilitado e com name="texto".
+    campo.removeAttribute("required");
 
- const alinhamentos={alignLeft:"left",alignCenter:"center",alignRight:"right",alignJustify:"justify"};
- let alinhamento="left";
+    const tagsPermitidas = new Set(["B", "STRONG", "I", "EM", "BR", "DIV", "P"]);
 
- function sincronizar(){
-   const conteudo=limparHTML(editor.innerHTML);
-   campo.value=conteudo;
-   // Dispara input/change para qualquer integração que observe o campo do Django.
-   campo.dispatchEvent(new Event("input",{bubbles:true}));
-   campo.dispatchEvent(new Event("change",{bubbles:true}));
-   impressao.innerHTML=conteudo;
-   editor.style.textAlign=alinhamento;
-   impressao.style.textAlign=alinhamento;
-   return conteudo;
- }
+    function sanitizarHTML(html) {
+        const documento = new DOMParser().parseFromString(html || "", "text/html");
 
- botoes.forEach(botao=>{
-   botao.addEventListener("mousedown",evento=>evento.preventDefault());
-   botao.addEventListener("click",()=>{
-     const comando=botao.dataset.command;
-     editor.focus();
-     if(comando==="undo"){
-       document.execCommand("undo",false,null);
-     }else if(comando==="bold" || comando==="italic"){
-       document.execCommand(comando,false,null);
-     }else if(alinhamentos[comando]){
-       document.execCommand("formatBlock",false,"div");
-       const comandosAlinhamento={alignLeft:"justifyLeft",alignCenter:"justifyCenter",alignRight:"justifyRight",alignJustify:"justifyFull"};
-       document.execCommand(comandosAlinhamento[comando],false,null);
-       alinhamento="left";
-     }
-     sincronizar();
-   });
- });
+        function limpar(no) {
+            Array.from(no.childNodes).forEach((filho) => {
+                if (filho.nodeType === Node.COMMENT_NODE) {
+                    filho.remove();
+                    return;
+                }
 
+                if (filho.nodeType !== Node.ELEMENT_NODE) return;
 
- editor.addEventListener("keydown",function(event){
-   if(event.key!=="Enter" || event.shiftKey) return;
-   const selecao=window.getSelection();
-   if(!selecao || !selecao.rangeCount) return;
+                if (!tagsPermitidas.has(filho.tagName)) {
+                    filho.replaceWith(document.createTextNode(filho.textContent || ""));
+                    return;
+                }
 
-   let no=selecao.getRangeAt(0).startContainer;
-   if(no.nodeType===Node.TEXT_NODE) no=no.parentElement;
-   const bloco=no && no.closest ? no.closest("div,p,li") : null;
-   if(!bloco || !editor.contains(bloco)) return;
+                const alinhamento = (filho.style && filho.style.textAlign) || "";
+                Array.from(filho.attributes).forEach((atributo) => {
+                    filho.removeAttribute(atributo.name);
+                });
 
-   // Identifica somente o trecho depois da última quebra de linha.
-   const partes=bloco.innerHTML.split(/<br\\s*\\/?\\s*>/i);
-   const ultimaParte=partes[partes.length-1] || "";
-   const temporario=document.createElement("div");
-   temporario.innerHTML=ultimaParte;
-   const textoLinha=temporario.textContent || "";
-   const marcador=textoLinha.match(/^\\s*(\\d+)\\.\\s*/);
+                if (["left", "center", "right", "justify"].includes(alinhamento)) {
+                    filho.style.textAlign = alinhamento;
+                }
 
-   if(!marcador) return;
+                limpar(filho);
+            });
+        }
 
-   event.preventDefault();
-   if(textoLinha.trim()===marcador[0].trim()){
-     // Enter em item vazio encerra a lista.
-     document.execCommand("delete",false,null);
-     document.execCommand("delete",false,null);
-   }else{
-     document.execCommand("insertHTML",false,"<br>"+(Number(marcador[1])+1)+". ");
-   }
-   sincronizar();
- });
- editor.addEventListener("input",sincronizar);
- // Sincroniza antes do clique completar o envio (além do evento submit).
- if(botaoSalvar){
-   botaoSalvar.addEventListener("pointerdown",sincronizar);
-   botaoSalvar.addEventListener("click",function(event){
-     const conteudo=sincronizar();
-     if(!editor.textContent.trim() && !conteudo.replace(/<[^>]*>/g,"").trim()){
-       event.preventDefault();
-       event.stopPropagation();
-       alert("Digite o texto da prescrição antes de salvar.");
-       editor.focus();
-     }
-   },true);
- }
- formulario.addEventListener("submit",function(event){
-   const conteudo=sincronizar();
-   if(!editor.textContent.trim() && !conteudo.replace(/<[^>]*>/g,"").trim()){
-     event.preventDefault();
-     alert("Digite o texto da prescrição antes de salvar.");
-     editor.focus();
-   }
- });
- // Garante que o campo seja atualizado também durante a serialização do formulário.
- formulario.addEventListener("formdata",function(event){
-   event.formData.set("texto",sincronizar());
- });
- window.addEventListener("beforeprint",sincronizar);
- sincronizar();
+        limpar(documento.body);
+        return documento.body.innerHTML;
+    }
+
+    function carregarEditor() {
+        const salvo = campo.value || "";
+        if (!salvo) {
+            editor.innerHTML = "";
+        } else if (/<\/?(div|p|br|strong|b|em|i)(\s|>)/i.test(salvo)) {
+            editor.innerHTML = sanitizarHTML(salvo);
+        } else {
+            // Compatibilidade com prescrições antigas armazenadas como texto puro.
+            editor.textContent = salvo;
+        }
+    }
+
+    function sincronizar() {
+        const htmlSeguro = sanitizarHTML(editor.innerHTML);
+        campo.value = htmlSeguro;
+        impressao.innerHTML = htmlSeguro;
+        return htmlSeguro;
+    }
+
+    function temConteudo() {
+        const texto = editor.textContent || "";
+        return texto.replace(/\u00a0/g, " ").trim().length > 0;
+    }
+
+    // Inicializa o editor com o valor do ModelForm, inclusive quando o POST
+    // retorna com erros de validação: o texto digitado não desaparece.
+    carregarEditor();
+    sincronizar();
+
+    editor.addEventListener("input", sincronizar);
+    editor.addEventListener("keyup", sincronizar);
+    editor.addEventListener("blur", sincronizar);
+
+    form.addEventListener("submit", function (evento) {
+        sincronizar();
+
+        if (!temConteudo()) {
+            evento.preventDefault();
+            alert("Digite o texto da prescrição antes de salvar.");
+            editor.focus();
+        }
+    });
+
+    // Garante o valor correto mesmo se outro código construir FormData.
+    form.addEventListener("formdata", function (evento) {
+        evento.formData.set("texto", sincronizar());
+    });
+
+    const comandos = {
+        alignLeft: "justifyLeft",
+        alignCenter: "justifyCenter",
+        alignRight: "justifyRight",
+        alignJustify: "justifyFull"
+    };
+
+    document.querySelectorAll(".btn-formatar").forEach((botao) => {
+        botao.addEventListener("mousedown", (evento) => evento.preventDefault());
+        botao.addEventListener("click", () => {
+            const comando = botao.dataset.command;
+            editor.focus();
+
+            if (comando === "bold" || comando === "italic" || comando === "undo") {
+                document.execCommand(comando, false, null);
+            } else if (comandos[comando]) {
+                document.execCommand("formatBlock", false, "div");
+                document.execCommand(comandos[comando], false, null);
+            }
+
+            sincronizar();
+        });
+    });
+
+    // A impressão sempre usa o mesmo conteúdo sincronizado do editor.
+    window.addEventListener("beforeprint", sincronizar);
+    document.querySelector(".btn-print").addEventListener("click", function () {
+        sincronizar();
+        window.print();
+    });
 })();
 </script>
 </body>
