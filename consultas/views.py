@@ -583,35 +583,29 @@ def imprimir_consulta(request, id):
 
 @login_required
 def prescrever_consulta(request, id):
-
-    consulta = get_object_or_404(
-        Consulta,
-        id=id
-    )
-
+    consulta = get_object_or_404(Consulta, id=id)
     paciente = consulta.paciente
 
+    # Uma consulta mantém sua prescrição existente: não cria uma nova
+    # prescrição vazia cada vez que o usuário retorna à tela.
+    prescricao = (
+        Prescricao.objects
+        .filter(consulta=consulta)
+        .order_by("-criada_em", "-id")
+        .first()
+    )
+
     if request.method == "POST":
-
-        form = PrescricaoForm(request.POST)
-
+        form = PrescricaoForm(request.POST, instance=prescricao)
         if form.is_valid():
-
             prescricao = form.save(commit=False)
-
             prescricao.paciente = paciente
             prescricao.consulta = consulta
-
             prescricao.save()
-
-            return redirect(
-                "detalhe_consulta",
-                id=consulta.id
-            )
-
+            messages.success(request, "Prescrição salva com sucesso.")
+            return redirect("detalhe_consulta", id=consulta.id)
     else:
-
-        form = PrescricaoForm()
+        form = PrescricaoForm(instance=prescricao)
 
     return render(
         request,
@@ -620,9 +614,11 @@ def prescrever_consulta(request, id):
             "form": form,
             "consulta": consulta,
             "paciente": paciente,
-            "prescricao": None,
+            "prescricao": prescricao,
         }
     )
+
+
 @login_required
 def prescrever_paciente(request, id):
 
