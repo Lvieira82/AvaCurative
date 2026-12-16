@@ -1,54 +1,27 @@
 {% extends 'base.html' %}
-
-{% block title %}
-Arquivo do Paciente
-{% endblock %}
-
+{% block title %}Arquivo do Paciente{% endblock %}
 {% block content %}
-
+<style>
+.paciente-status{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;background:#e7f3e8;color:#245b31}.paciente-status.inativo{background:#fff1d6;color:#805500}
+.acoes-paciente{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}.acoes-paciente form{margin:0}
+.btn-status{border:0;border-radius:8px;padding:11px 16px;background:#58784a;color:white;font-weight:600;cursor:pointer}.btn-excluir{border:0;border-radius:8px;padding:11px 16px;background:#a52d2d;color:white;font-weight:600;cursor:pointer;text-decoration:none}
+@media(max-width:650px){.acoes-paciente{display:grid;grid-template-columns:1fr}.acoes-paciente .btn,.acoes-paciente form,.acoes-paciente button{width:100%;text-align:center}}
+</style>
 <div class="paciente-header">
-
-    <h1>
-        {{ paciente.nome }}
-    </h1>
-
-    <p>
-        {{ paciente.telefone }}
-    </p>
-
-    <p>
-        {{ paciente.email }}
-    </p>
-
-
+<h1>{{ paciente.nome }}</h1>
+{% if paciente.ativo %}<div class="paciente-status">CADASTRO ATIVO</div>{% else %}<div class="paciente-status inativo">CADASTRO INATIVO — histórico preservado</div>{% endif %}
+<p>{{ paciente.telefone }}</p><p>{{ paciente.email }}</p>
 <div class="acoes-paciente">
-
-    <a href="{% url 'nova_consulta' paciente.id %}"
-       class="btn btn-nova">
-        ➕ Nova Consulta
-    </a>
-    <a href="{% url 'prescrever_paciente' paciente.id %}" class="btn btn-prescrever">
-        📋 Prescrever
-    </a>
-    <a href="{% url 'editar_paciente' paciente.id %}" class="btn btn-editar">✏️ Editar cadastro</a>
-
-    {% if tem_consultas %}
-
-        <a href="{% url 'historico_consultas' paciente.id %}"
-           class="btn btn-historico">
-            📋 Histórico de Consultas
-        </a>
-
-    {% else %}
-
-        <div class="sem-consultas">
-            Este paciente ainda não possui consultas registradas.
-        </div>
-
-    {% endif %}
-
-</div>
-
-
-
+{% if paciente.ativo %}
+<a href="{% url 'nova_consulta' paciente.id %}" class="btn btn-nova">➕ Nova Consulta</a>
+<a href="{% url 'prescrever_paciente' paciente.id %}" class="btn btn-prescrever">📋 Prescrever</a>
+{% endif %}
+<a href="{% url 'editar_paciente' paciente.id %}" class="btn btn-editar">✏️ Editar cadastro</a>
+{% if tem_consultas %}<a href="{% url 'historico_consultas' paciente.id %}" class="btn btn-historico">📋 Histórico de Consultas</a>{% else %}<div class="sem-consultas">Este paciente ainda não possui consultas registradas.</div>{% endif %}
+<form method="post" action="{% url 'alterar_status_paciente' paciente.id %}">{% csrf_token %}
+{% if paciente.ativo %}<input type="hidden" name="acao" value="inativar"><button type="submit" class="btn-status" onclick="return confirm('Inativar temporariamente? O histórico será preservado.')">⏸ Inativar cadastro</button>
+{% else %}<input type="hidden" name="acao" value="reativar"><button type="submit" class="btn-status">↻ Reativar cadastro</button>{% endif %}
+</form>
+<a href="{% url 'excluir_paciente' paciente.id %}" class="btn-excluir">🗑 Excluir definitivamente</a>
+</div></div>
 {% endblock %}
