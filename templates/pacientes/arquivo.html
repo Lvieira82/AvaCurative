@@ -2,6 +2,8 @@
 {% block title %}Arquivo do Paciente{% endblock %}
 {% block content %}
 <style>
+.resumo-clinico-paciente{margin:14px 0;padding:12px 16px;background:#f5f7f1;border-left:4px solid #c8a653;border-radius:8px}.resumo-clinico-paciente p{margin:5px 0}
+
 .paciente-status{display:inline-block;margin:8px 0;padding:5px 10px;border-radius:20px;font-size:13px;font-weight:700;background:#e7f3e8;color:#245b31}.paciente-status.inativo{background:#fff1d6;color:#805500}
 .acoes-paciente{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:22px 0}.acoes-paciente form{margin:0}
 .btn-status{border:0;border-radius:8px;padding:11px 16px;background:#58784a;color:white;font-weight:600;cursor:pointer}.btn-excluir{border:0;border-radius:8px;padding:11px 16px;background:#a52d2d;color:white;font-weight:600;cursor:pointer;text-decoration:none}
@@ -11,6 +13,11 @@
 <h1>{{ paciente.nome }}</h1>
 {% if paciente.ativo %}<div class="paciente-status">CADASTRO ATIVO</div>{% else %}<div class="paciente-status inativo">CADASTRO INATIVO — histórico preservado</div>{% endif %}
 <p>{{ paciente.telefone }}</p><p>{{ paciente.email }}</p>
+<div class="resumo-clinico-paciente">
+<strong>Prontuário clínico</strong>
+<p>HAS: {% if paciente.hipertensao %}Sim{% else %}Não{% endif %} · DM: {% if paciente.diabetes %}Sim{% else %}Não{% endif %}</p>
+<p>Lesões: {% for lesao in paciente.lesoes.all %}{{ lesao.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Nenhuma registrada{% endfor %}</p>
+</div>
 <div class="acoes-paciente">
 {% if paciente.ativo %}
 <a href="{% url 'nova_consulta' paciente.id %}" class="btn btn-nova">➕ Nova Consulta</a>
