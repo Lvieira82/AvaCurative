@@ -1,26 +1,16 @@
 from django import forms
 from django.utils.html import strip_tags
-from .models import Consulta, AgendaConsulta, Prescricao, LesaoAtendimento
+from .models import Consulta, AgendaConsulta, Prescricao
 
 
 class ConsultaForm(forms.ModelForm):
-    lesoes = forms.ModelMultipleChoiceField(
-        queryset=LesaoAtendimento.objects.filter(ativo=True).order_by("nome"),
-        required=False,
-        widget=forms.CheckboxSelectMultiple,
-        label="Lesões atendidas",
-    )
-
     class Meta:
         model = Consulta
 
         fields = [
-            "lesoes",
             "diagnostico_clinico",
             "anamnese",
             "conduta",
-            "diabetes",
-            "hipertensao",
             "doenca_cronica",
         ]
 
