@@ -32,9 +32,20 @@
         <label>Email:</label>
         {{ form.email }}
 
-        <button type="submit">
-            {% if edicao %}💾 Salvar Alterações{% else %}💾 Salvar Paciente{% endif %}
-        </button>
+        {% if edicao %}
+            <button type="submit" name="acao" value="salvar" class="btn-salvar-paciente">
+                💾 Salvar Alterações
+            </button>
+        {% else %}
+            <div class="botoes-cadastro-paciente">
+                <button type="submit" name="acao" value="salvar" class="btn-salvar-paciente">
+                    💾 Salvar Paciente
+                </button>
+                <button type="submit" name="acao" value="salvar_consultar" class="btn-salvar-consultar">
+                    🩺 Salvar e Consultar
+                </button>
+            </div>
+        {% endif %}
     </form>
 
 </div>
