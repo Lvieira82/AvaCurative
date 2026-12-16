@@ -37,6 +37,11 @@ def cadastrar_paciente(request):
                 return redirect("nova_consulta", paciente_id=paciente.id)
 
             return redirect("home")
+        else:
+            messages.error(
+                request,
+                "Não foi possível salvar. Confira os campos destacados e corrija os erros informados."
+            )
 
     else:
         form = PacienteForm()
