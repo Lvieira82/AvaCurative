@@ -5,33 +5,117 @@ Buscar Paciente
 {% endblock %}
 
 {% block content %}
+<style>
+.busca-pacientes{max-width:1100px;margin:24px auto;padding:0 16px;}
+.busca-pacientes .form-title{display:flex;align-items:center;gap:10px;}
+.busca-pacientes .texto-apoio{margin:4px 0 14px;}
+.busca-pacientes .campo-busca{width:100%;min-height:44px;padding:11px 13px;border:1px solid #ced4da;border-radius:9px;font-size:15px;}
+.acoes-listagem{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;}
+.acoes-listagem button,.acoes-listagem a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:0;border-radius:8px;background:#58784a;color:#fff;text-decoration:none;font-weight:600;cursor:pointer;}
+.acoes-listagem .secundario{background:#315c35;}
+.lista-pacientes{display:grid;gap:8px;margin-top:16px;}
+.item-paciente{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 16px;background:#fff;border:1px solid #e4e7e2;border-radius:9px;text-decoration:none;color:#243329;transition:background .15s,border-color .15s;}
+.item-paciente:hover{background:#f2f6f1;border-color:#9caf98;}
+.nome-paciente{font-weight:600;}
+.meta-paciente{font-size:12px;color:#6b746d;margin-top:3px;}
+.abrir-paciente{font-size:13px;color:#315c35;font-weight:700;white-space:nowrap;}
+.paginacao-pacientes{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:8px;margin:20px 0;}
+.paginacao-pacientes a,.paginacao-pacientes span{padding:8px 12px;border:1px solid #d8dfd7;border-radius:7px;text-decoration:none;color:#315c35;background:#fff;}
+.paginacao-pacientes .atual{background:#315c35;color:#fff;border-color:#315c35;}
+.estado-vazio{padding:22px;text-align:center;color:#68736a;background:#fff;border:1px dashed #cbd5c9;border-radius:9px;}
+@media(max-width:600px){.acoes-listagem{display:grid;grid-template-columns:1fr;}.acoes-listagem button,.acoes-listagem a{width:100%;}.item-paciente{padding:12px;}}
+</style>
 
-<div class="form-card profissional busca-card">
-
+<div class="form-card profissional busca-card busca-pacientes">
     <div class="form-title">
         <span class="icone">🔎</span>
         <h1>Buscar Paciente</h1>
     </div>
 
     <p class="texto-apoio">
-        Digite as primeiras letras do nome do paciente para localizar o arquivo.
+        Pesquise pelo nome ou localize os pacientes pela ordem de cadastro.
     </p>
 
-    <input
-        type="text"
-        id="buscaPaciente"
-        placeholder="Digite parte do nome do paciente para pesquisar..."
-        autocomplete="off"
-        autofocus
-    >
+    <form method="get" action="{% url 'buscar_paciente' %}">
+        <input
+            type="search"
+            name="q"
+            id="buscaPaciente"
+            class="campo-busca"
+            value="{{ termo }}"
+            placeholder="Digite parte do nome do paciente para pesquisar..."
+            autocomplete="off"
+            autofocus
+        >
+        <input type="hidden" name="modo" value="alfabetica">
+    </form>
 
-    <div
-        id="resultadoAutocomplete"
-        class="autocomplete-resultados lista-busca"
-        hidden
-        aria-live="polite"
-    ></div>
+    <div class="acoes-listagem">
+        <a href="{% url 'buscar_paciente' %}" class="{% if modo == 'alfabetica' %}secundario{% endif %}">
+            Lista alfabética
+        </a>
+        <a href="{% url 'buscar_paciente' %}?modo=recentes">
+            10 mais recentes
+        </a>
+        <a href="{% url 'buscar_paciente' %}?modo=antigos">
+            10 mais antigos
+        </a>
+    </div>
 
+    <div class="resumo-listagem" aria-live="polite">
+        {% if modo == 'recentes' %}
+            <strong>10 pacientes mais recentes</strong>
+        {% elif modo == 'antigos' %}
+            <strong>10 pacientes mais antigos</strong>
+        {% elif termo %}
+            <strong>Resultados da pesquisa por “{{ termo }}”</strong>
+        {% else %}
+            <strong>Pacientes em ordem alfabética</strong>
+        {% endif %}
+        <span> — {{ total_pacientes }} registro(s)</span>
+    </div>
+
+    <div class="lista-pacientes">
+        {% for paciente in pacientes %}
+            <a class="item-paciente" href="{% url 'arquivo_paciente' paciente.id %}">
+                <div>
+                    <div class="nome-paciente">{{ paciente.nome }}</div>
+                    <div class="meta-paciente">
+                        {% if paciente.criado_em %}Cadastro: {{ paciente.criado_em|date:"d/m/Y" }}{% endif %}
+                        {% if paciente.data_nascimento %} · Nascimento: {{ paciente.data_nascimento|date:"d/m/Y" }}{% endif %}
+                    </div>
+                </div>
+                <span class="abrir-paciente">Abrir arquivo →</span>
+            </a>
+        {% empty %}
+            <div class="estado-vazio">
+                {% if termo %}
+                    Nenhum paciente encontrado com esse nome.
+                {% else %}
+                    Ainda não há pacientes cadastrados.
+                {% endif %}
+            </div>
+        {% endfor %}
+    </div>
+
+    {% if pagina and pagina.paginator.num_pages > 1 %}
+        <nav class="paginacao-pacientes" aria-label="Paginação de pacientes">
+            {% if pagina.has_previous %}
+                <a href="?{% if termo %}q={{ termo|urlencode }}&amp;{% endif %}page=1">Primeira</a>
+                <a href="?{% if termo %}q={{ termo|urlencode }}&amp;{% endif %}page={{ pagina.previous_page_number }}">Anterior</a>
+            {% endif %}
+
+            <span class="atual">Página {{ pagina.number }} de {{ pagina.paginator.num_pages }}</span>
+
+            {% if pagina.has_next %}
+                <a href="?{% if termo %}q={{ termo|urlencode }}&amp;{% endif %}page={{ pagina.next_page_number }}">Próxima</a>
+                <a href="?{% if termo %}q={{ termo|urlencode }}&amp;{% endif %}page={{ pagina.paginator.num_pages }}">Última</a>
+            {% endif %}
+        </nav>
+    {% endif %}
+
+    <div style="margin-top:18px;">
+        <a href="{% url 'home' %}" class="btn-voltar-tela">← Voltar</a>
+    </div>
 </div>
-
 {% endblock %}
