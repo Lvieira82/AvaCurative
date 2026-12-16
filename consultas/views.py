@@ -583,11 +583,12 @@ def imprimir_consulta(request, id):
 
 @login_required
 def prescrever_consulta(request, id):
-    consulta = get_object_or_404(Consulta, id=id)
+    consulta = get_object_or_404(
+        Consulta.objects.select_related("paciente"),
+        id=id,
+    )
     paciente = consulta.paciente
 
-    # Uma consulta mantém sua prescrição existente: não cria uma nova
-    # prescrição vazia cada vez que o usuário retorna à tela.
     prescricao = (
         Prescricao.objects
         .filter(consulta=consulta)
@@ -596,6 +597,8 @@ def prescrever_consulta(request, id):
     )
 
     if request.method == "POST":
+        # O campo "texto" enviado pelo formulário é a fonte oficial.
+        # Não depende do conteúdo do editor visual existir no servidor.
         form = PrescricaoForm(request.POST, instance=prescricao)
         if form.is_valid():
             prescricao = form.save(commit=False)
@@ -615,7 +618,7 @@ def prescrever_consulta(request, id):
             "consulta": consulta,
             "paciente": paciente,
             "prescricao": prescricao,
-        }
+        },
     )
 
 
