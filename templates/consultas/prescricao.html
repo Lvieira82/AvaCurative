@@ -47,7 +47,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </style>
 </head>
 <body>
-<form method="post" id="formPrescricao" class="form-prescricao">
+<form method="post" id="formPrescricao" class="form-prescricao" novalidate>
  {% csrf_token %}
  <div class="barra-acoes">
  <a href="javascript:history.back()" class="btn-voltar-tela">← Voltar</a>
@@ -98,6 +98,9 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  const formulario=document.getElementById("formPrescricao");
  const botoes=document.querySelectorAll(".barra-acoes .btn-formatar");
  if(!campo || !editor || !impressao || !formulario) return;
+
+ // O textarea do Django fica oculto; a validação HTML nativa não pode bloqueá-lo antes da sincronização.
+ campo.removeAttribute("required");
 
  // Aceita somente formatação básica, removendo scripts, atributos e elementos perigosos.
  function limparHTML(html){
@@ -192,9 +195,15 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
    sincronizar();
  });
  editor.addEventListener("input",sincronizar);
- formulario.addEventListener("submit",function(){
-   // Atualiza o textarea oculto imediatamente antes de o navegador serializar o POST.
+ formulario.addEventListener("submit",function(event){
+   // O evento submit só ocorre após a validação nativa; por isso o formulário usa novalidate.
+   // Sincroniza primeiro e valida o conteúdo visível, não o textarea oculto.
    sincronizar();
+   if(!editor.textContent.trim()){
+     event.preventDefault();
+     alert("Digite o texto da prescrição antes de salvar.");
+     editor.focus();
+   }
  });
  window.addEventListener("beforeprint",sincronizar);
  sincronizar();
