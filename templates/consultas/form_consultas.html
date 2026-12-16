@@ -126,33 +126,6 @@ Nova Consulta
         </div>
         <p class="aviso-formatacao">Selecione primeiro o campo que deseja formatar. Os botões ajustam a apresentação do texto enquanto você preenche.</p>
 
-        <section class="lesoes-consulta-section">
-            <div class="lesoes-consulta-titulo">
-                <h3>Lesões atendidas</h3>
-                <p>Selecione todas as lesões identificadas neste atendimento. Esses dados serão utilizados nos indicadores do AVA.</p>
-            </div>
-            <input
-                type="search"
-                id="buscar-lesao-consulta"
-                class="lesoes-consulta-busca"
-                placeholder="Pesquisar lesão pelo nome ou por trecho..."
-                autocomplete="off"
-                aria-label="Pesquisar tipos de lesão"
-            >
-            <div class="lesoes-consulta-lista" id="lista-lesoes-consulta">
-                {% for checkbox in form.lesoes %}
-                    <label class="lesao-opcao" data-nome="{{ checkbox.choice_label|lower }}">
-                        {{ checkbox.tag }}
-                        <span>{{ checkbox.choice_label }}</span>
-                    </label>
-                {% endfor %}
-                <div class="lesoes-consulta-vazio" id="lesoes-consulta-vazio">
-                    Nenhuma lesão encontrada.
-                </div>
-            </div>
-            {% if form.lesoes.errors %}<div class="alerta">{{ form.lesoes.errors }}</div>{% endif %}
-        </section>
-
         <label for="{{ form.diagnostico_clinico.id_for_label }}">Diagnóstico Clínico</label>
         {{ form.diagnostico_clinico }}
 
@@ -161,17 +134,6 @@ Nova Consulta
 
         <label for="{{ form.conduta.id_for_label }}">Outras condutas</label>
         {{ form.conduta }}
-
-        <div class="checkbox-grid">
-            <label class="check-card">
-                {{ form.diabetes }}
-                <span>DM</span>
-            </label>
-            <label class="check-card">
-                {{ form.hipertensao }}
-                <span>HAS</span>
-            </label>
-        </div>
 
         {% if editando and consulta.fotos.all %}
             <label>Fotos já anexadas:</label>
