@@ -22,30 +22,21 @@ Consulta
     </p>
     {% endif %}
 
-    {% if consulta.lesoes.all %}
     <section class="lesoes-consulta-registradas">
-        <h3>Lesões identificadas neste atendimento</h3>
+        <h3>Condições clínicas do prontuário</h3>
+        <div class="marcadores-consulta">
+            {% if paciente.diabetes %}<span>DM</span>{% endif %}
+            {% if paciente.hipertensao %}<span>HAS</span>{% endif %}
+            {% if consulta.doenca_cronica %}<span>Doença crônica</span>{% endif %}
+        </div>
         <div class="lesoes-consulta-tags">
-            {% for lesao in consulta.lesoes.all %}
+            {% for lesao in paciente.lesoes.all %}
                 <span>{{ lesao.nome }}</span>
+            {% empty %}
+                <span>Nenhuma lesão registrada no prontuário.</span>
             {% endfor %}
         </div>
     </section>
-    {% endif %}
-
-    <div class="marcadores-consulta">
-        {% if consulta.diabetes %}
-            <span>DM</span>
-        {% endif %}
-
-        {% if consulta.hipertensao %}
-            <span>HAS</span>
-        {% endif %}
-
-        {% if consulta.doenca_cronica %}
-            <span>Doença crônica</span>
-        {% endif %}
-    </div>
 
     <hr>
 
