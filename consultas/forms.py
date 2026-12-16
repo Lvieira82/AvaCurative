@@ -1,4 +1,5 @@
 from django import forms
+from django.utils.html import strip_tags
 from .models import Consulta, AgendaConsulta, Prescricao, LesaoAtendimento
 
 
@@ -49,6 +50,12 @@ class ConsultaForm(forms.ModelForm):
 
 
 class PrescricaoForm(forms.ModelForm):
+
+    def clean_texto(self):
+        texto = self.cleaned_data.get("texto", "")
+        if not strip_tags(texto).replace("&nbsp;", " ").strip():
+            raise forms.ValidationError("Digite o texto da prescrição antes de salvar.")
+        return texto
 
     class Meta:
         model = Prescricao
