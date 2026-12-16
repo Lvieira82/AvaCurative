@@ -30,8 +30,13 @@ def cadastrar_paciente(request):
         form = PacienteForm(request.POST)
 
         if form.is_valid():
-            form.save()
-            return redirect('home')
+            paciente = form.save()
+            messages.success(request, "Paciente cadastrado com sucesso.")
+
+            if request.POST.get("acao") == "salvar_consultar":
+                return redirect("nova_consulta", paciente_id=paciente.id)
+
+            return redirect("home")
 
     else:
         form = PacienteForm()
