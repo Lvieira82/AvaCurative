@@ -90,7 +90,7 @@ def painel_gestao(request):
     pacientes_com_lesao = Paciente.objects.filter(lesoes__isnull=False).distinct()
     lesoes_qs = (
         LesaoAtendimento.objects
-        .filter(ativo=True, pacientes__isnull=False)
+        .filter(ativo=True, pacientes__ativo=True)
         .annotate(total=Count("pacientes", distinct=True))
         .order_by("-total", "nome")
     )
@@ -107,7 +107,7 @@ def painel_gestao(request):
     lesoes_diabetes_sim = []
     lesoes_diabetes_nao = []
     for lesao in lesoes_qs:
-        pacientes_lesao = Paciente.objects.filter(lesoes=lesao)
+        pacientes_lesao = Paciente.objects.filter(ativo=True, lesoes=lesao)
         lesoes_diabetes_labels.append(lesao.nome)
         lesoes_diabetes_sim.append(pacientes_lesao.filter(diabetes=True).distinct().count())
         lesoes_diabetes_nao.append(pacientes_lesao.filter(diabetes=False).distinct().count())
@@ -120,6 +120,7 @@ def painel_gestao(request):
 
     origem_qs = (
         Paciente.objects
+        .filter(ativo=True)
         .values("origem")
         .annotate(total=Count("id"))
         .order_by("-total")
