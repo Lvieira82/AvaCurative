@@ -97,6 +97,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  const impressao=document.getElementById("textoImpressao");
  const formulario=document.getElementById("formPrescricao");
  const botoes=document.querySelectorAll(".barra-acoes .btn-formatar");
+ const botaoSalvar=document.querySelector(".btn-salvar");
  if(!campo || !editor || !impressao || !formulario) return;
 
  // O campo real do Django fica oculto; a validação nativa não pode bloqueá-lo antes da sincronização.
@@ -138,10 +139,15 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  let alinhamento="left";
 
  function sincronizar(){
-   campo.value=limparHTML(editor.innerHTML);
-   impressao.innerHTML=campo.value;
+   const conteudo=limparHTML(editor.innerHTML);
+   campo.value=conteudo;
+   // Dispara input/change para qualquer integração que observe o campo do Django.
+   campo.dispatchEvent(new Event("input",{bubbles:true}));
+   campo.dispatchEvent(new Event("change",{bubbles:true}));
+   impressao.innerHTML=conteudo;
    editor.style.textAlign=alinhamento;
    impressao.style.textAlign=alinhamento;
+   return conteudo;
  }
 
  botoes.forEach(botao=>{
@@ -195,14 +201,30 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
    sincronizar();
  });
  editor.addEventListener("input",sincronizar);
+ // Sincroniza antes do clique completar o envio (além do evento submit).
+ if(botaoSalvar){
+   botaoSalvar.addEventListener("pointerdown",sincronizar);
+   botaoSalvar.addEventListener("click",function(event){
+     const conteudo=sincronizar();
+     if(!editor.textContent.trim() && !conteudo.replace(/<[^>]*>/g,"").trim()){
+       event.preventDefault();
+       event.stopPropagation();
+       alert("Digite o texto da prescrição antes de salvar.");
+       editor.focus();
+     }
+   },true);
+ }
  formulario.addEventListener("submit",function(event){
-   // Copia o editor para o campo que o Django recebe no POST.
-   sincronizar();
-   if(!editor.textContent.trim()){
+   const conteudo=sincronizar();
+   if(!editor.textContent.trim() && !conteudo.replace(/<[^>]*>/g,"").trim()){
      event.preventDefault();
      alert("Digite o texto da prescrição antes de salvar.");
      editor.focus();
    }
+ });
+ // Garante que o campo seja atualizado também durante a serialização do formulário.
+ formulario.addEventListener("formdata",function(event){
+   event.formData.set("texto",sincronizar());
  });
  window.addEventListener("beforeprint",sincronizar);
  sincronizar();
