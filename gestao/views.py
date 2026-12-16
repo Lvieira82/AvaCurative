@@ -41,7 +41,7 @@ def _mes_com_maior_total(labels, valores):
 def painel_gestao(request):
     hoje = timezone.localdate()
 
-    total_pacientes = Paciente.objects.count()
+    total_pacientes = Paciente.objects.filter(ativo=True).count()
     total_consultas = Consulta.objects.count()
     total_prescricoes = Prescricao.objects.count()
 
@@ -51,6 +51,7 @@ def painel_gestao(request):
     ).count()
 
     total_cadastros_mes = Paciente.objects.filter(
+        ativo=True,
         criado_em__year=hoje.year,
         criado_em__month=hoje.month,
     ).count()
