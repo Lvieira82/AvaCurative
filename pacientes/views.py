@@ -4,6 +4,8 @@ from django.contrib.auth.decorators import login_required
 from .models import Paciente
 from .forms import PacienteForm
 from django.http import JsonResponse
+from django.core.paginator import Paginator
+from django.db.models import Q
 from consultas.models import (
     Consulta,
     Prescricao,
@@ -43,10 +45,46 @@ def cadastrar_paciente(request):
 
 @login_required
 def buscar_paciente(request):
+    """
+    Lista pacientes sem alterar os registros:
+    - padrão: ordem alfabética, 15 por página;
+    - recentes/antigos: 10 registros por solicitação;
+    - pesquisa: resultados por nome, em ordem alfabética.
+    """
+    termo = request.GET.get("q", "").strip()
+    modo = request.GET.get("modo", "alfabetica")
+
+    pacientes = Paciente.objects.all()
+
+    if termo:
+        pacientes = pacientes.filter(nome__icontains=termo)
+
+    if modo == "recentes":
+        pacientes = pacientes.order_by("-criado_em", "-id")[:10]
+        pagina = None
+        total_pacientes = pacientes.count()
+    elif modo == "antigos":
+        pacientes = pacientes.order_by("criado_em", "id")[:10]
+        pagina = None
+        total_pacientes = pacientes.count()
+    else:
+        pacientes = pacientes.order_by("nome", "id")
+        paginator = Paginator(pacientes, 15)
+        pagina = paginator.get_page(request.GET.get("page"))
+        pacientes = pagina.object_list
+        total_pacientes = paginator.count
+        modo = "alfabetica"
 
     return render(
         request,
-        "pacientes/buscar.html"
+        "pacientes/buscar.html",
+        {
+            "pacientes": pacientes,
+            "pagina": pagina,
+            "termo": termo,
+            "modo": modo,
+            "total_pacientes": total_pacientes,
+        },
     )
     
 @login_required
