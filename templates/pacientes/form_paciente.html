@@ -5,36 +5,173 @@
 {% block content %}
 
 <style>
+/* Ajustes isolados do cadastro: não alteram os demais formulários do sistema. */
+.form-card.profissional{
+    width:100%;
+    max-width:980px;
+    margin:0 auto 24px;
+    padding:clamp(18px,3vw,32px);
+    min-width:0;
+}
+.form-card.profissional form{
+    display:flex;
+    flex-direction:column;
+    align-items:stretch;
+    gap:12px;
+    width:100%;
+    margin-top:22px;
+}
+.form-card.profissional form > label{
+    display:block;
+    width:100%;
+    margin:4px 0 0;
+    font-weight:600;
+    color:#26352b;
+}
+.form-card.profissional form > input,
+.form-card.profissional form > select,
+.form-card.profissional form > textarea{
+    display:block;
+    width:100%;
+    min-width:0;
+}
 .erros-formulario{margin:12px 0;padding:12px 16px;background:#fff0f0;border-left:4px solid #b02a37;border-radius:6px;color:#842029}
 .erro-campo{margin:4px 0 10px;color:#b02a37;font-size:13px;font-weight:600}
 
-.historico-clinico-paciente{margin:18px 0;padding:16px;border:1px solid #d8dfd7;border-left:4px solid #c8a653;border-radius:9px}
-.historico-clinico-paciente legend{font-weight:700;color:#174b34;padding:0 6px}
-.historico-clinico-paciente p{font-size:12px;color:#68756b}
-.check-clinico{display:flex;align-items:center;gap:8px;margin:8px 0}
-.lista-lesoes-paciente{max-height:220px;overflow:auto;border:1px solid #d8dfd7;border-radius:7px;padding:8px;background:#fff}
-.opcao-lesao-paciente{display:flex;align-items:center;gap:8px;padding:6px;border-bottom:1px solid #edf0eb}
-#buscar-lesoes-paciente{margin:8px 0}
-.botoes-cadastro-paciente {
-    display: flex;
-    gap: 12px;
-    flex-wrap: wrap;
-    margin-top: 12px;
+.historico-clinico-paciente{
+    display:block;
+    width:100%;
+    min-width:0;
+    margin:18px 0;
+    padding:18px;
+    border:1px solid #d8dfd7;
+    border-left:4px solid #c8a653;
+    border-radius:9px;
 }
-.botoes-cadastro-paciente button {
-    flex: 1 1 240px;
-    min-height: 46px;
+.historico-clinico-paciente legend{
+    padding:0 8px;
+    font-weight:700;
+    color:#174b34;
 }
-.botoes-cadastro-paciente .btn-salvar-consultar {
-    background: #315c35;
-    color: #fff;
+.historico-clinico-paciente > p{
+    margin:0 0 14px;
+    color:#68756b;
+    font-size:13px;
+    line-height:1.5;
 }
-@media (max-width: 600px) {
-    .botoes-cadastro-paciente {
-        flex-direction: column;
+.condicoes-checks{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    margin-bottom:20px;
+}
+.historico-clinico-paciente .check-clinico{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    margin:0;
+    padding:12px 14px;
+    background:#f7f8f3;
+    border:1px solid #e1e7dd;
+    border-radius:8px;
+    line-height:1.4;
+    cursor:pointer;
+}
+.historico-clinico-paciente input[type="checkbox"]{
+    appearance:auto;
+    -webkit-appearance:checkbox;
+    display:inline-block;
+    flex:0 0 18px;
+    width:18px !important;
+    min-width:18px;
+    max-width:18px;
+    height:18px;
+    margin:0;
+    padding:0;
+    accent-color:#315c35;
+    cursor:pointer;
+}
+#buscar-lesoes-paciente{
+    display:block;
+    width:100%;
+    min-width:0;
+    margin:8px 0 10px;
+}
+.lista-lesoes-paciente{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:0 12px;
+    width:100%;
+    max-height:260px;
+    overflow-y:auto;
+    overflow-x:hidden;
+    padding:6px 10px;
+    background:#fff;
+    border:1px solid #d8dfd7;
+    border-radius:8px;
+}
+.historico-clinico-paciente .opcao-lesao-paciente{
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    gap:10px;
+    width:100%;
+    min-width:0;
+    min-height:42px;
+    margin:0;
+    padding:8px 4px;
+    border-bottom:1px solid #edf0eb;
+    cursor:pointer;
+    line-height:1.35;
+}
+.opcao-lesao-paciente span{
+    display:block;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+.opcao-lesao-paciente[hidden]{display:none !important}
+.botoes-cadastro-paciente{
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    gap:12px;
+    width:100%;
+    margin-top:12px;
+}
+.botoes-cadastro-paciente button,
+.form-card.profissional form > button{
+    width:100%;
+    min-width:0;
+    min-height:48px;
+    margin:0;
+}
+.botoes-cadastro-paciente .btn-salvar-consultar{
+    background:#315c35;
+    color:#fff;
+}
+@media(max-width:640px){
+    .form-card.profissional{
+        padding:16px;
     }
-    .botoes-cadastro-paciente button {
-        width: 100%;
+    .condicoes-checks,
+    .lista-lesoes-paciente,
+    .botoes-cadastro-paciente{
+        grid-template-columns:1fr;
+    }
+    .historico-clinico-paciente{
+        padding:14px 12px;
+    }
+    .lista-lesoes-paciente{
+        max-height:220px;
+    }
+    .botoes-cadastro-paciente{
+        display:flex;
+        flex-direction:column;
+    }
+    .botoes-cadastro-paciente button{
+        width:100%;
     }
 }
 </style>
@@ -91,8 +228,10 @@
         <fieldset class="historico-clinico-paciente">
             <legend>Condições clínicas do paciente</legend>
             <p>Estas informações pertencem ao prontuário e não precisam ser repetidas a cada consulta.</p>
-            <label class="check-clinico">{{ form.hipertensao }} Hipertensão arterial (HAS)</label>
-            <label class="check-clinico">{{ form.diabetes }} Diabetes mellitus (DM)</label>
+            <div class="condicoes-checks">
+                <label class="check-clinico">{{ form.hipertensao }} <span>Hipertensão arterial (HAS)</span></label>
+                <label class="check-clinico">{{ form.diabetes }} <span>Diabetes mellitus (DM)</span></label>
+            </div>
             <label>Lesões identificadas no paciente:</label>
             <input type="search" id="buscar-lesoes-paciente" placeholder="Pesquisar lesão..." autocomplete="off">
             <div class="lista-lesoes-paciente">
@@ -128,12 +267,11 @@ document.addEventListener("DOMContentLoaded", function() {
 
     const telefone = document.querySelector('input[name="telefone"]');
 
-    if (!telefone) return;
+    if (telefone) {
+        telefone.setAttribute("maxlength", "15");
+        telefone.setAttribute("placeholder", "(75) 99999-9999");
 
-    telefone.setAttribute("maxlength", "15");
-    telefone.setAttribute("placeholder", "(75) 99999-9999");
-
-    telefone.addEventListener("input", function(e) {
+        telefone.addEventListener("input", function(e) {
 
         let valor = e.target.value.replace(/\D/g, "");
 
@@ -161,10 +299,9 @@ document.addEventListener("DOMContentLoaded", function() {
             );
         }
 
-        e.target.value = valor;
-    });
-
-});
+            e.target.value = valor;
+        });
+    }
 
     const buscaLesoes = document.getElementById("buscar-lesoes-paciente");
     if (buscaLesoes) {
