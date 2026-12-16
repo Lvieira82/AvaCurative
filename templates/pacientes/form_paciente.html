@@ -5,6 +5,9 @@
 {% block content %}
 
 <style>
+.erros-formulario{margin:12px 0;padding:12px 16px;background:#fff0f0;border-left:4px solid #b02a37;border-radius:6px;color:#842029}
+.erro-campo{margin:4px 0 10px;color:#b02a37;font-size:13px;font-weight:600}
+
 .botoes-cadastro-paciente {
     display: flex;
     gap: 12px;
@@ -37,26 +40,46 @@
         <h1>{% if edicao %}Editar Cadastro do Paciente{% else %}Cadastrar Paciente{% endif %}</h1>
     </div>
 
+    {% if form.errors %}
+        <div class="erros-formulario" role="alert">
+            <strong>O cadastro não foi salvo. Corrija os seguintes problemas:</strong>
+            {{ form.non_field_errors }}
+            <ul>
+                {% for campo, erros in form.errors.items %}
+                    {% for erro in erros %}
+                        <li>{{ erro }}</li>
+                    {% endfor %}
+                {% endfor %}
+            </ul>
+        </div>
+    {% endif %}
+
     <form method="post">
         {% csrf_token %}
 
         <label>Nome:</label>
         {{ form.nome }}
+        {% for erro in form.nome.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         <label>Endereço:</label>
         {{ form.endereco }}
+        {% for erro in form.endereco.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         <label>Telefone:</label>
         {{ form.telefone }}
+        {% for erro in form.telefone.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         <label>Data nascimento:</label>
         {{ form.data_nascimento }}
+        {% for erro in form.data_nascimento.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         <label>Origem:</label>
         {{ form.origem }}
+        {% for erro in form.origem.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         <label>Email:</label>
         {{ form.email }}
+        {% for erro in form.email.errors %}<div class="erro-campo">{{ erro }}</div>{% endfor %}
 
         {% if edicao %}
             <button type="submit" name="acao" value="salvar" class="btn-salvar-paciente">
