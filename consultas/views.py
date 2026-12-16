@@ -63,7 +63,7 @@ def historico_consultas(request, id):
 @login_required
 def agenda(request):
 
-    pacientes = Paciente.objects.all().order_by("nome")
+    pacientes = Paciente.objects.filter(ativo=True).order_by("nome")
 
     return render(
         request,
@@ -120,7 +120,7 @@ def salvar_agendamento(request):
         hora = request.POST.get("hora")
         observacao = request.POST.get("observacao")
 
-        paciente = Paciente.objects.get(id=paciente_id)
+        paciente = get_object_or_404(Paciente, id=paciente_id, ativo=True)
 
         agendamento = AgendaConsulta.objects.create(
             paciente=paciente,
@@ -217,7 +217,7 @@ def bloquear_horario(request):
 
 @login_required
 def nova_consulta(request, paciente_id):
-    paciente = get_object_or_404(Paciente, id=paciente_id)
+    paciente = get_object_or_404(Paciente, id=paciente_id, ativo=True)
 
     # A consulta é criada imediatamente como RASCUNHO.
     # Assim, quando o formulário abrir, ele já terá um ID real
@@ -627,7 +627,8 @@ def prescrever_paciente(request, id):
 
     paciente = get_object_or_404(
         Paciente,
-        id=id
+        id=id,
+        ativo=True
     )
 
     consulta = (
