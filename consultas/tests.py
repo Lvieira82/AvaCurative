@@ -85,3 +85,71 @@ class LembretesRetornoTests(TestCase):
         self.assertEqual(len(mail.outbox), 0)
         self.retorno.refresh_from_db()
         self.assertIsNone(self.retorno.email_vespera_enviado_em)
+
+
+
+class PrescricaoFluxoTests(TestCase):
+    def setUp(self):
+        self.profissional = User.objects.create_user(
+            username="prescricao_user",
+            password="senha-teste",
+        )
+        self.paciente = Paciente.objects.create(
+            nome="Paciente Prescrição",
+            endereco="Rua Teste",
+            telefone="71999999999",
+            data_nascimento=date(1980, 1, 1),
+            origem="OUTROS",
+        )
+        self.consulta = Consulta.objects.create(
+            paciente=self.paciente,
+            status="DEFINITIVA",
+        )
+        self.client.force_login(self.profissional)
+
+    def test_salva_prescricao_enviada_pelo_campo_texto(self):
+        from consultas.models import Prescricao
+        from django.urls import reverse
+
+        conteudo = "<div><strong>Curativo diário</strong></div><div>Retorno em 7 dias.</div>"
+        resposta = self.client.post(
+            reverse("prescrever_consulta", args=[self.consulta.id]),
+            {"texto": conteudo},
+        )
+
+        self.assertEqual(resposta.status_code, 302)
+        prescricao = Prescricao.objects.get(consulta=self.consulta)
+        self.assertEqual(prescricao.paciente, self.paciente)
+        self.assertEqual(prescricao.texto, conteudo)
+
+    def test_reabre_prescricao_com_conteudo_salvo(self):
+        from consultas.models import Prescricao
+        from django.urls import reverse
+
+        conteudo = "<div><strong>Prescrição persistida</strong></div>"
+        Prescricao.objects.create(
+            consulta=self.consulta,
+            paciente=self.paciente,
+            texto=conteudo,
+        )
+
+        resposta = self.client.get(
+            reverse("prescrever_consulta", args=[self.consulta.id])
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertContains(resposta, "Prescrição persistida")
+        self.assertContains(resposta, 'id="textoImpressao"')
+
+    def test_rejeita_prescricao_vazia_sem_criar_registro(self):
+        from consultas.models import Prescricao
+        from django.urls import reverse
+
+        resposta = self.client.post(
+            reverse("prescrever_consulta", args=[self.consulta.id]),
+            {"texto": ""},
+        )
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(Prescricao.objects.filter(consulta=self.consulta).count(), 0)
+        self.assertContains(resposta, "Digite o texto da prescrição antes de salvar.")
