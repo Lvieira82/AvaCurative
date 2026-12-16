@@ -17,6 +17,7 @@ class Paciente(models.Model):
     data_nascimento = models.DateField()
     origem = models.CharField(max_length=20, choices=ORIGEM_CHOICES)
     email = models.EmailField(blank=True, null=True)
+    ativo = models.BooleanField(default=True, db_index=True, verbose_name="Cadastro ativo")
 
     criado_em = models.DateTimeField(auto_now_add=True)
 
