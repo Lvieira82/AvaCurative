@@ -810,17 +810,14 @@ def _dados_consulta_do_post(request):
         "diagnostico_clinico",
         "anamnese",
         "conduta",
-        "diabetes",
-        "hipertensao",
         "doenca_cronica",
     ]
 
     dados = {}
-    dados["lesoes"] = request.POST.getlist("lesoes")
 
     for campo in campos:
         if campo in request.POST:
-            if campo in ("diabetes", "hipertensao", "doenca_cronica"):
+            if campo == "doenca_cronica":
                 dados[campo] = request.POST.get(campo) in ("on", "true", "1")
             else:
                 dados[campo] = request.POST.get(campo, "")
@@ -865,8 +862,6 @@ def autosave_consulta(request, id):
     dados = _dados_consulta_do_post(request)
     _aplicar_dados_consulta(consulta, dados)
     consulta.save()
-    if "lesoes" in dados:
-        consulta.lesoes.set(dados["lesoes"])
 
     return JsonResponse({
         "ok": True,
