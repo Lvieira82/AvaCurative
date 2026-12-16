@@ -18,6 +18,14 @@ class Paciente(models.Model):
     origem = models.CharField(max_length=20, choices=ORIGEM_CHOICES)
     email = models.EmailField(blank=True, null=True)
     ativo = models.BooleanField(default=True, db_index=True, verbose_name="Cadastro ativo")
+    hipertensao = models.BooleanField(default=False, verbose_name="Hipertensão (HAS)")
+    diabetes = models.BooleanField(default=False, verbose_name="Diabetes (DM)")
+    lesoes = models.ManyToManyField(
+        "consultas.LesaoAtendimento",
+        blank=True,
+        related_name="pacientes",
+        verbose_name="Lesões identificadas no prontuário",
+    )
 
     criado_em = models.DateTimeField(auto_now_add=True)
 
