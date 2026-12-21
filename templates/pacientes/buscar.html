@@ -2,6 +2,21 @@
 
 {% block title %}
 Buscar Paciente
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const campo = document.getElementById("buscaPaciente");
+    const formulario = campo ? campo.form : null;
+    if (!campo || !formulario) return;
+
+    // Enter e o botão Buscar enviam a pesquisa ao servidor.
+    campo.addEventListener("keydown", function (evento) {
+        if (evento.key === "Enter") {
+            evento.preventDefault();
+            formulario.requestSubmit();
+        }
+    });
+});
+</script>
 {% endblock %}
 
 {% block content %}
@@ -9,7 +24,10 @@ Buscar Paciente
 .busca-pacientes{max-width:1100px;margin:24px auto;padding:0 16px;}
 .busca-pacientes .form-title{display:flex;align-items:center;gap:10px;}
 .busca-pacientes .texto-apoio{margin:4px 0 14px;}
-.busca-pacientes .campo-busca{width:100%;min-height:44px;padding:11px 13px;border:1px solid #ced4da;border-radius:9px;font-size:15px;}
+.busca-pacientes .form-busca-paciente{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:8px;margin:12px 0 16px;}
+.busca-pacientes .campo-busca{width:100%;min-width:0;min-height:44px;padding:11px 13px;border:1px solid #ced4da;border-radius:9px;font-size:15px;}
+.botao-buscar-paciente,.limpar-busca-paciente{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 16px;border:0;border-radius:8px;background:#315c35;color:#fff;text-decoration:none;font-weight:700;cursor:pointer;}
+.limpar-busca-paciente{background:#e9eee7;color:#315c35;}
 .acoes-listagem{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;}
 .acoes-listagem button,.acoes-listagem a{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:9px 14px;border:0;border-radius:8px;background:#58784a;color:#fff;text-decoration:none;font-weight:600;cursor:pointer;}
 .acoes-listagem .secundario{background:#315c35;}
@@ -23,7 +41,14 @@ Buscar Paciente
 .paginacao-pacientes a,.paginacao-pacientes span{padding:8px 12px;border:1px solid #d8dfd7;border-radius:7px;text-decoration:none;color:#315c35;background:#fff;}
 .paginacao-pacientes .atual{background:#315c35;color:#fff;border-color:#315c35;}
 .estado-vazio{padding:22px;text-align:center;color:#68736a;background:#fff;border:1px dashed #cbd5c9;border-radius:9px;}
-@media(max-width:600px){.acoes-listagem{display:grid;grid-template-columns:1fr;}.acoes-listagem button,.acoes-listagem a{width:100%;}.item-paciente{padding:12px;}}
+@media(max-width:600px){
+.busca-pacientes .form-busca-paciente{grid-template-columns:minmax(0,1fr) auto;gap:7px;}
+.busca-pacientes .campo-busca{grid-column:1/-1;}
+.botao-buscar-paciente,.limpar-busca-paciente{width:100%;}
+.acoes-listagem{display:grid;grid-template-columns:1fr;}
+.acoes-listagem button,.acoes-listagem a{width:100%;}
+.item-paciente{padding:12px;}
+}
 </style>
 
 <div class="form-card profissional busca-card busca-pacientes">
@@ -32,22 +57,22 @@ Buscar Paciente
         <h1>Buscar Paciente</h1>
     </div>
 
-    <p class="texto-apoio">
-        Pesquise pelo nome ou localize os pacientes pela ordem de cadastro.
-    </p>
-
-    <form method="get" action="{% url 'buscar_paciente' %}">
+        <form method="get" action="{% url 'buscar_paciente' %}" class="form-busca-paciente" role="search">
         <input
             type="search"
             name="q"
             id="buscaPaciente"
             class="campo-busca"
             value="{{ termo }}"
-            placeholder="Digite parte do nome do paciente para pesquisar..."
+            placeholder="Digite qualquer trecho do nome do paciente..."
             autocomplete="off"
-            autofocus
+            aria-label="Pesquisar paciente por qualquer trecho do nome"
         >
         <input type="hidden" name="modo" value="alfabetica">
+        <button type="submit" class="botao-buscar-paciente">Buscar</button>
+        {% if termo %}
+            <a class="limpar-busca-paciente" href="{% url 'buscar_paciente' %}">Limpar</a>
+        {% endif %}
     </form>
 
     <div class="acoes-listagem">
