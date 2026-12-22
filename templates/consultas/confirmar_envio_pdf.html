@@ -17,7 +17,7 @@
     {% if tipo == "consulta" %}
       <a href="{% url 'detalhe_consulta' documento_id %}" style="margin-left:10px;color:#315c35;">Cancelar</a>
     {% else %}
-      <a href="{% url 'ver_prescricao' paciente.id %}" style="margin-left:10px;color:#315c35;">Cancelar</a>
+      <a href="{% url 'ver_prescricao' consulta_id %}" style="margin-left:10px;color:#315c35;">Cancelar</a>
     {% endif %}
   </form>
 </div>
