@@ -6,6 +6,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}Ava Curativos{% endblock %}</title>
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .mensagens-sistema{max-width:1100px;margin:18px auto 0;padding:0 16px}
+        .mensagem-sistema{padding:13px 16px;border-radius:9px;border:1px solid #c9d8c6;background:#edf4eb;color:#17452d;font-weight:600}
+        .mensagem-success{border-left:5px solid #315c35;background:#edf4eb;color:#17452d}
+        .mensagem-error{border-left:5px solid #a52d2d;background:#fff0f0;color:#762020}
+        .mensagem-warning{border-left:5px solid #c5a34a;background:#fbf6e8;color:#5c4a1e}
+        .mensagem-info{border-left:5px solid #c5a34a;background:#f4f1e7;color:#315c35}
+    </style>
 </head>
 {% load static %}
 <body>
@@ -30,6 +38,16 @@
 </header>
 
 <main class="container">
+
+    {% if messages %}
+    <div class="mensagens-sistema" aria-live="polite">
+        {% for message in messages %}
+            <div class="mensagem-sistema mensagem-{{ message.tags|default:'info' }}" role="status">
+                {{ message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% endif %}
 
     {% block content %}
     {% endblock %}
