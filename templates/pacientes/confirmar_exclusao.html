@@ -1,8 +1,36 @@
-{% extends 'base.html' %}{% block title %}Confirmar exclusão de paciente{% endblock %}{% block content %}
-<style>.exclusao-card{max-width:720px;margin:30px auto;padding:24px;background:#fff;border:1px solid #eadada;border-radius:12px}.alerta-exclusao{padding:14px;background:#fff0f0;border-left:4px solid #a52d2d;border-radius:6px;color:#762020;margin:16px 0}.exclusao-card label{display:block;font-weight:600;margin:14px 0 6px}.exclusao-card input{width:100%;padding:11px;border:1px solid #bbb;border-radius:7px}.acoes-exclusao{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.acoes-exclusao button{background:#a52d2d;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:700}.acoes-exclusao a{padding:11px 16px;border:1px solid #ccc;border-radius:8px;text-decoration:none;color:#333}</style>
-<div class="exclusao-card"><h1>Excluir cadastro definitivamente</h1><h2>{{ paciente.nome }}</h2>
-<div class="alerta-exclusao"><strong>Atenção: esta operação não pode ser desfeita.</strong> A exclusão remove o paciente e, pelos relacionamentos atuais, também poderá excluir consultas, prescrições, fotografias, agendamentos, retornos e outros registros vinculados. Para apenas suspender atendimentos, use “Inativar cadastro”.</div>
-<form method="post">{% csrf_token %}
-<label for="nome_confirmado">Digite o nome completo do paciente:</label><input id="nome_confirmado" name="nome_confirmado" required autocomplete="off">
-<label for="confirmacao">Digite EXCLUIR para confirmar:</label><input id="confirmacao" name="confirmacao" required autocomplete="off">
-<div class="acoes-exclusao"><button type="submit">Confirmar exclusão definitiva</button><a href="{% url 'arquivo_paciente' paciente.id %}">Cancelar</a></div></form></div>{% endblock %}
+{% extends 'base.html' %}
+{% block title %}Confirmar exclusão de paciente{% endblock %}
+{% block content %}
+<style>
+.exclusao-card{max-width:720px;margin:30px auto;padding:24px;background:#fff;border:1px solid #d9dfd5;border-radius:12px;box-shadow:0 5px 18px rgba(20,55,35,.06)}
+.exclusao-card h1{color:#173f2b;margin-top:0}
+.exclusao-card h2{color:#315c35;margin-top:4px}
+.alerta-exclusao{padding:14px 16px;background:#f4f1e7;border:1px solid #e4d8b6;border-left:5px solid #c5a34a;border-radius:8px;color:#354b39;margin:16px 0;line-height:1.5}
+.exclusao-card label{display:block;font-weight:600;margin:14px 0 6px;color:#243329}
+.exclusao-card input{width:100%;box-sizing:border-box;padding:11px;border:1px solid #cbd3c9;border-radius:7px}
+.exclusao-card input:focus{outline:2px solid #9caf98;border-color:#315c35}
+.acoes-exclusao{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
+.acoes-exclusao button{background:#a52d2d;color:white;border:0;border-radius:8px;padding:11px 16px;font-weight:700;cursor:pointer}
+.acoes-exclusao a{padding:11px 16px;border:1px solid #cbd3c9;border-radius:8px;text-decoration:none;color:#315c35;font-weight:600}
+@media(max-width:600px){.exclusao-card{margin:18px 10px;padding:18px}.acoes-exclusao{display:grid}.acoes-exclusao button,.acoes-exclusao a{text-align:center}}
+</style>
+<div class="exclusao-card">
+    <h1>Excluir cadastro definitivamente</h1>
+    <h2>{{ paciente.nome }}</h2>
+    <div class="alerta-exclusao">
+        <strong>Atenção: esta operação não pode ser desfeita.</strong>
+        A exclusão remove o paciente e, pelos relacionamentos atuais, também poderá excluir consultas, prescrições, fotografias, agendamentos, retornos e outros registros vinculados. Para apenas suspender atendimentos, use “Inativar cadastro”.
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <label for="nome_confirmado">Digite o nome completo do paciente:</label>
+        <input id="nome_confirmado" name="nome_confirmado" required autocomplete="off">
+        <label for="confirmacao">Digite EXCLUIR para confirmar:</label>
+        <input id="confirmacao" name="confirmacao" required autocomplete="off">
+        <div class="acoes-exclusao">
+            <button type="submit">Confirmar exclusão definitiva</button>
+            <a href="{% url 'arquivo_paciente' paciente.id %}">Cancelar</a>
+        </div>
+    </form>
+</div>
+{% endblock %}
