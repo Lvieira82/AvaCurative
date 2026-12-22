@@ -61,7 +61,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </head>
 <body>
 <a href="{% url 'detalhe_consulta' consulta.id %}" class="btn-voltar-tela">← Voltar</a>
-<button onclick="window.print()" class="btn-print">🖨 Imprimir / Salvar PDF</button>
+<button onclick="window.print()" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n<a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print" style="right:220px;text-decoration:none;">✉ Enviar por e-mail</a>
 <div class="folha">
  <div class="faixa-superior">
   <a href="{% url 'home' %}" class="faixa-logo logo-link"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>

@@ -7,7 +7,7 @@ from django.contrib.auth import views as auth_views
 from usuarios.views import login_view, logout_view, cadastro_usuario
 from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente, alterar_status_paciente, excluir_paciente
 from consultas.views import nova_consulta, editar_consulta, prescrever_consulta
-from consultas.prescricao_views import ver_prescricao
+from consultas.prescricao_views import ver_prescricao\nfrom consultas.email_views import confirmar_envio_pdf
 from gestao.views import painel_gestao
 from consultas.views import historico_consultas
 from consultas.views import (
@@ -78,7 +78,7 @@ urlpatterns = [
     path("paciente/<int:id>/historico/", historico_consultas, name="historico_consultas"),
     path("consulta/nova/<int:paciente_id>/", nova_consulta, name="nova_consulta"),
     path("consulta/<int:id>/", detalhe_consulta, name="detalhe_consulta"),
-    path("consulta/<int:id>/imprimir/", imprimir_consulta, name="imprimir_consulta"),
+    path("consulta/<int:id>/imprimir/", imprimir_consulta, name="imprimir_consulta"),\n    path("documento/<str:tipo>/<int:id>/enviar-email/", confirmar_envio_pdf, name="confirmar_envio_pdf"),
     path("consulta/<int:id>/prescrever/", prescrever_consulta, name="prescrever_consulta"),
     path("consulta/<int:id>/prescricao/ver/", ver_prescricao, name="ver_prescricao"),
     path("paciente/<int:id>/prescrever/", prescrever_paciente, name="prescrever_paciente"),

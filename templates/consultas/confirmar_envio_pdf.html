@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Confirmar envio de PDF{% endblock %}
+{% block content %}
+<div class="container" style="max-width:650px;margin:35px auto;padding:24px;background:#fff;border:1px solid #ddd;border-radius:12px;">
+  <h2 style="color:#0b3f25;">Enviar documento por e-mail</h2>
+  <p>Confirme o envio do documento de <strong>{{ paciente.nome }}</strong>.</p>
+  <div style="padding:14px;background:#f2f5ef;border-left:4px solid #4f6842;border-radius:6px;margin:18px 0;">
+    <strong>Destinatário fixo do prontuário</strong><br>
+    {{ email_destino }}
+  </div>
+  <p>O PDF será anexado à mensagem e enviado exclusivamente para o endereço acima. O destinatário não pode ser alterado nesta tela.</p>
+  <form method="post">
+    {% csrf_token %}
+    {% for foto_id in fotos_ids %}<input type="hidden" name="fotos" value="{{ foto_id }}">{% endfor %}
+    <input type="hidden" name="confirmar" value="sim">
+    <button type="submit" style="background:#315c35;color:white;border:0;border-radius:7px;padding:11px 18px;font-weight:bold;cursor:pointer;">Confirmar e enviar PDF</button>
+    {% if tipo == "consulta" %}
+      <a href="{% url 'detalhe_consulta' documento_id %}" style="margin-left:10px;color:#315c35;">Cancelar</a>
+    {% else %}
+      <a href="{% url 'ver_prescricao' consulta_id %}" style="margin-left:10px;color:#315c35;">Cancelar</a>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
