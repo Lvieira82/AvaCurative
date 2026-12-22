@@ -7,7 +7,8 @@ from django.contrib.auth import views as auth_views
 from usuarios.views import login_view, logout_view, cadastro_usuario
 from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente, alterar_status_paciente, excluir_paciente
 from consultas.views import nova_consulta, editar_consulta, prescrever_consulta
-from consultas.prescricao_views import ver_prescricao\nfrom consultas.email_views import confirmar_envio_pdf
+from consultas.prescricao_views import ver_prescricao
+from consultas.email_views import confirmar_envio_pdf
 from gestao.views import painel_gestao
 from consultas.views import historico_consultas
 from consultas.views import (
@@ -31,8 +32,6 @@ from consultas.views import (
     autosave_consulta,
     marcar_retorno,
     suspender_lembretes_consulta,
-
-    
 )
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -65,34 +64,29 @@ urlpatterns = [
     path('consulta/nova/<int:paciente_id>/', nova_consulta, name='nova_consulta'),
     path('consulta/editar/<int:id>/', editar_consulta, name='editar_consulta'),
     path('gestao/', painel_gestao, name='painel_gestao'),
-    path("agenda/", agenda, name="agenda"),
-    path("agenda/novo/", novo_agendamento, name="novo_agendamento"),
-    path("agenda/<int:id>/realizada/", marcar_realizada, name="marcar_realizada"),
-    path("agenda/<int:id>/cancelar/", cancelar_agendamento, name="cancelar_agendamento"),
-    path("pacientes/autocomplete/", autocomplete_pacientes, name="autocomplete_pacientes"),
-    path("agenda/", agenda, name="agenda"),
-    path("consultas/historico/<int:paciente_id>/", historico_consultas,name="historico_consultas"),
-    path("agenda/horarios/", horarios_disponiveis, name="horarios_disponiveis"),
-    path("agenda/salvar/", salvar_agendamento, name="salvar_agendamento"),
-    path("agenda/bloquear/", bloquear_horario, name="bloquear_horario"),
-    path("paciente/<int:id>/historico/", historico_consultas, name="historico_consultas"),
-    path("consulta/nova/<int:paciente_id>/", nova_consulta, name="nova_consulta"),
-    path("consulta/<int:id>/", detalhe_consulta, name="detalhe_consulta"),
-    path("consulta/<int:id>/imprimir/", imprimir_consulta, name="imprimir_consulta"),\n    path("documento/<str:tipo>/<int:id>/enviar-email/", confirmar_envio_pdf, name="confirmar_envio_pdf"),
-    path("consulta/<int:id>/prescrever/", prescrever_consulta, name="prescrever_consulta"),
-    path("consulta/<int:id>/prescricao/ver/", ver_prescricao, name="ver_prescricao"),
-    path("paciente/<int:id>/prescrever/", prescrever_paciente, name="prescrever_paciente"),
-    path("agenda/desbloquear/", desbloquear_horario, name="desbloquear_horario"),
-    path("agenda/desbloquear-dia/", desbloquear_dia, name="desbloquear_dia"),
-    path("agenda/desmarcar/<int:id>/", desmarcar_consulta_agendada, name="desmarcar_consulta_agendada"),
-    path("agenda/consultar-agendados/", consultar_agendamentos_paciente, name="consultar_agendamentos_paciente"),
-    path("consulta/<int:id>/autosave/", autosave_consulta, name="autosave_consulta"),
-    path("consulta/<int:id>/marcar-retorno/", marcar_retorno, name="marcar_retorno"),
-    path("consulta/<int:id>/suspender-lembretes/", suspender_lembretes_consulta, name="suspender_lembretes_consulta"),
-
+    path('agenda/', agenda, name='agenda'),
+    path('agenda/novo/', novo_agendamento, name='novo_agendamento'),
+    path('agenda/<int:id>/realizada/', marcar_realizada, name='marcar_realizada'),
+    path('agenda/<int:id>/cancelar/', cancelar_agendamento, name='cancelar_agendamento'),
+    path('pacientes/autocomplete/', autocomplete_pacientes, name='autocomplete_pacientes'),
+    path('consultas/historico/<int:paciente_id>/', historico_consultas, name='historico_consultas'),
+    path('agenda/horarios/', horarios_disponiveis, name='horarios_disponiveis'),
+    path('agenda/salvar/', salvar_agendamento, name='salvar_agendamento'),
+    path('agenda/bloquear/', bloquear_horario, name='bloquear_horario'),
+    path('paciente/<int:id>/historico/', historico_consultas, name='historico_consultas'),
+    path('consulta/<int:id>/', detalhe_consulta, name='detalhe_consulta'),
+    path('consulta/<int:id>/imprimir/', imprimir_consulta, name='imprimir_consulta'),
+    path('documento/<str:tipo>/<int:id>/enviar-email/', confirmar_envio_pdf, name='confirmar_envio_pdf'),
+    path('consulta/<int:id>/prescrever/', prescrever_consulta, name='prescrever_consulta'),
+    path('consulta/<int:id>/prescricao/ver/', ver_prescricao, name='ver_prescricao'),
+    path('paciente/<int:id>/prescrever/', prescrever_paciente, name='prescrever_paciente'),
+    path('agenda/desbloquear/', desbloquear_horario, name='desbloquear_horario'),
+    path('agenda/desbloquear-dia/', desbloquear_dia, name='desbloquear_dia'),
+    path('agenda/desmarcar/<int:id>/', desmarcar_consulta_agendada, name='desmarcar_consulta_agendada'),
+    path('agenda/consultar-agendados/', consultar_agendamentos_paciente, name='consultar_agendamentos_paciente'),
+    path('consulta/<int:id>/autosave/', autosave_consulta, name='autosave_consulta'),
+    path('consulta/<int:id>/marcar-retorno/', marcar_retorno, name='marcar_retorno'),
+    path('consulta/<int:id>/suspender-lembretes/', suspender_lembretes_consulta, name='suspender_lembretes_consulta'),
 ]
 if settings.DEBUG:
-    urlpatterns += static(
-        settings.MEDIA_URL,
-        document_root=settings.MEDIA_ROOT
-    )
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
