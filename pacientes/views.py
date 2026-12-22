@@ -239,6 +239,6 @@ def excluir_paciente(request, id):
         nome = paciente.nome
         with transaction.atomic():
             paciente.delete()
-        messages.success(request, f'O cadastro de "{nome}" e seus registros vinculados foram excluídos definitivamente.')
+        messages.success(request, f'Paciente "{nome}" excluído definitivamente com sucesso.')
         return redirect("buscar_paciente")
     return render(request, "pacientes/confirmar_exclusao.html", {"paciente": paciente})
