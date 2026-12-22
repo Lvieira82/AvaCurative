@@ -2,7 +2,6 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage
 from django.shortcuts import get_object_or_404, redirect, render
-from django.urls import reverse
 
 from .models import Consulta, Prescricao
 from .email_pdf import gerar_pdf_consulta, gerar_pdf_prescricao
@@ -10,6 +9,8 @@ from .email_pdf import gerar_pdf_consulta, gerar_pdf_prescricao
 
 @login_required
 def confirmar_envio_pdf(request, tipo, id):
+    fotos_ids = []
+
     if tipo == "consulta":
         consulta = get_object_or_404(Consulta.objects.select_related("paciente"), id=id)
         paciente = consulta.paciente
@@ -21,17 +22,23 @@ def confirmar_envio_pdf(request, tipo, id):
             Prescricao.objects.select_related("paciente", "consulta__paciente"),
             id=id,
         )
-        paciente = objeto.paciente or objeto.consulta.paciente
+        paciente = objeto.paciente or (objeto.consulta.paciente if objeto.consulta else None)
         fotos = []
     else:
         messages.error(request, "Tipo de documento inválido.")
+        return redirect("home")
+
+    if not paciente:
+        messages.error(request, "Não foi possível identificar o paciente deste documento.")
         return redirect("home")
 
     if not paciente.email:
         messages.error(request, "Este paciente não possui e-mail cadastrado. Atualize o cadastro antes de enviar.")
         if tipo == "consulta":
             return redirect("detalhe_consulta", id=id)
-        return redirect("ver_prescricao", id=objeto.consulta_id)
+        if objeto.consulta_id:
+            return redirect("ver_prescricao", id=objeto.consulta_id)
+        return redirect("home")
 
     if request.method == "POST":
         if request.POST.get("confirmar") != "sim":
@@ -63,12 +70,15 @@ def confirmar_envio_pdf(request, tipo, id):
 
         if tipo == "consulta":
             return redirect("detalhe_consulta", id=id)
-        return redirect("ver_prescricao", id=objeto.consulta_id)
+        if objeto.consulta_id:
+            return redirect("ver_prescricao", id=objeto.consulta_id)
+        return redirect("home")
 
     return render(request, "consultas/confirmar_envio_pdf.html", {
         "tipo": tipo,
         "paciente": paciente,
         "email_destino": paciente.email,
-        "documento_id": id,\n        "consulta_id": objeto.consulta_id if tipo == "prescricao" else objeto.id,
+        "documento_id": id,
+        "consulta_id": objeto.consulta_id if tipo == "prescricao" else objeto.id,
         "fotos_ids": fotos_ids,
     })
