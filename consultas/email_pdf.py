@@ -122,8 +122,9 @@ def gerar_pdf_consulta(consulta, fotos):
         for foto in fotos:
             try:
                 foto.imagem.open("rb")
-                img = ReportLabImage(foto.imagem, width=75*mm, height=48*mm, kind="proportional")
+                imagem_bytes = BytesIO(foto.imagem.read())
                 foto.imagem.close()
+                img = ReportLabImage(imagem_bytes, width=75*mm, height=48*mm, kind="proportional")
                 story.append(img)
                 story.append(Spacer(1, 2*mm))
             except (OSError, ValueError):
