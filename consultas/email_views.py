@@ -69,6 +69,6 @@ def confirmar_envio_pdf(request, tipo, id):
         "tipo": tipo,
         "paciente": paciente,
         "email_destino": paciente.email,
-        "documento_id": id,
+        "documento_id": id,\n        "consulta_id": objeto.consulta_id if tipo == "prescricao" else objeto.id,
         "fotos_ids": fotos_ids,
     })
