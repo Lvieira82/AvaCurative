@@ -7,13 +7,11 @@ paginação não são reconstruídos por um segundo layout em ReportLab.
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import unquote, urlparse
-from datetime import date
 from html import escape
 
 from django.conf import settings
 from django.template.loader import render_to_string
 from django.utils import timezone
-from weasyprint import HTML, default_url_fetcher
 
 
 class _PrescricaoHTMLSeguro(HTMLParser):
@@ -61,7 +59,7 @@ class _PrescricaoHTMLSeguro(HTMLParser):
         return "".join(self.partes)
 
 
-def _url_fetcher(url):
+def _url_fetcher(url, default_url_fetcher):
     """Resolve arquivos estáticos e fotos diretamente do disco do servidor."""
     parsed = urlparse(url)
     caminho_url = unquote(parsed.path or "")
@@ -87,11 +85,21 @@ def _url_fetcher(url):
 
 
 def _renderizar_pdf(template, contexto, request):
+    # Importação tardia: uma ausência de bibliotecas nativas do renderizador
+    # não deve impedir o Django de iniciar; o erro ocorrerá apenas ao gerar PDF.
+    try:
+        from weasyprint import HTML, default_url_fetcher
+    except (ImportError, OSError) as erro:
+        raise RuntimeError(
+            "O renderizador de PDF precisa do WeasyPrint e das bibliotecas "
+            "nativas Pango/Cairo instaladas no servidor."
+        ) from erro
+
     html = render_to_string(template, contexto, request=request)
     return HTML(
         string=html,
         base_url=str(settings.BASE_DIR),
-        url_fetcher=_url_fetcher,
+        url_fetcher=lambda url: _url_fetcher(url, default_url_fetcher),
         media_type="print",
     ).write_pdf()
 
