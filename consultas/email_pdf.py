@@ -70,9 +70,10 @@ def _url_fetcher(url, default_url_fetcher):
     )
 
     for prefixo, raiz in mapeamentos:
-        prefixo = "/" + prefixo.strip("/") + "/"
-        if caminho_url.startswith(prefixo):
-            relativo = caminho_url[len(prefixo):]
+        prefixo = prefixo.strip("/") + "/"
+        caminho_normalizado = caminho_url.lstrip("/")
+        if caminho_normalizado.startswith(prefixo):
+            relativo = caminho_normalizado[len(prefixo):]
             arquivo = (raiz / relativo).resolve()
             try:
                 arquivo.relative_to(raiz.resolve())
