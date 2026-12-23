@@ -1,4 +1,4 @@
-from datetime import date
+from django.utils import timezone
 
 from django.template.loader import render_to_string
 from weasyprint import HTML
@@ -13,9 +13,9 @@ def _renderizar_pdf(request, template, contexto):
 
 
 def gerar_pdf_consulta(request, consulta):
-    hoje = date.today()
+    hoje = timezone.localdate()
     nascimento = consulta.paciente.data_nascimento
-    idade = hoje.year - nascimento.year - (
+    idade = 0 if not nascimento else hoje.year - nascimento.year - (
         (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
     )
     fotos = consulta.fotos.all()
