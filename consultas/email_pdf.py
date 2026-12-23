@@ -54,7 +54,7 @@ def _estilos():
         ),
         "prescricao": ParagraphStyle(
             "AvaPrescricaoEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=9, leading=12.15, alignment=TA_JUSTIFY, textColor=TEXTO,
+            fontSize=9, leading=12.15, alignment=TA_LEFT, textColor=TEXTO,
         ),
         "tag": ParagraphStyle(
             "AvaTagEmail", parent=base["Normal"], fontName="Helvetica-Bold",
@@ -334,7 +334,7 @@ def gerar_pdf_consulta(consulta, fotos):
             Spacer(1, 1.5 * mm),
             Paragraph("FOTOGRAFIAS DO ATENDIMENTO", estilos["secao"]),
         ])
-        # Duas fotografias por linha, com a mesma altura visual da grade do template.
+        # Três fotografias por linha, como no grid CSS do template oficial.
         linhas = []
         for i in range(0, len(fotos_renderizadas), 3):
             linha = fotos_renderizadas[i:i + 3]
