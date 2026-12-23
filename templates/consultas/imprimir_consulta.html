@@ -66,7 +66,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 <a href="{% url 'detalhe_consulta' consulta.id %}" class="btn-voltar-tela">← Voltar</a>
 <div class="acoes-documento">
  <a href="{% url 'baixar_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print">⬇ Baixar PDF</a>
- <button onclick="window.print()" class="btn-print">🖨 Imprimir</button>
+ <a href="{% url 'visualizar_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print" target="_blank" rel="noopener">🖨 Imprimir</a>
  <a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print">✉ Enviar por e-mail</a>
 </div>
 <div class="folha">
