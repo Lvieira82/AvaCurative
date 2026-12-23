@@ -31,6 +31,14 @@ def confirmar_envio_pdf(request, tipo, id):
         messages.error(request, "Não foi possível identificar o paciente deste documento.")
         return redirect("home")
 
+    if not objeto.pdf_arquivo:
+        messages.error(request, "Este documento ainda não possui PDF definitivo. Salve-o novamente antes de enviar.")
+        if tipo == "consulta":
+            return redirect("detalhe_consulta", id=id)
+        if objeto.consulta_id:
+            return redirect("ver_prescricao", id=objeto.consulta_id)
+        return redirect("home")
+
     if not paciente.email:
         messages.error(request, "Este paciente não possui e-mail cadastrado. Atualize o cadastro antes de enviar.")
         if tipo == "consulta":
