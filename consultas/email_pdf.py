@@ -20,7 +20,7 @@ OLIVA = colors.HexColor("#4f6842")
 TEXTO = colors.HexColor("#111111")
 FUNDO_TAG = colors.HexColor("#e7eee2")
 BORDA_TAG = colors.HexColor("#cfd8c9")
-LARGURA = 170 * mm
+LARGURA = 166 * mm
 
 
 def _estilos():
@@ -28,19 +28,19 @@ def _estilos():
     return {
         "titulo": ParagraphStyle(
             "AvaTituloEmail", parent=base["Normal"], fontName="Helvetica-Bold",
-            fontSize=15, leading=17, textColor=OLIVA, alignment=TA_LEFT,
+            fontSize=15.75, leading=18, textColor=OLIVA, alignment=TA_LEFT,
         ),
         "subtitulo": ParagraphStyle(
             "AvaSubtituloEmail", parent=base["Normal"], fontName="Helvetica-Bold",
-            fontSize=7, leading=8, textColor=OLIVA,
+            fontSize=7.5, leading=9, textColor=OLIVA,
         ),
         "data": ParagraphStyle(
             "AvaDataEmail", parent=base["Normal"], fontName="Helvetica-Bold",
-            fontSize=8, leading=9, alignment=TA_RIGHT, textColor=TEXTO,
+            fontSize=9, leading=10.8, alignment=TA_RIGHT, textColor=TEXTO,
         ),
         "info": ParagraphStyle(
             "AvaInfoEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=8, leading=9.5, textColor=TEXTO, spaceAfter=0.7 * mm,
+            fontSize=9, leading=10.1, textColor=TEXTO, spaceAfter=0.7 * mm,
         ),
         "secao": ParagraphStyle(
             "AvaSecaoEmail", parent=base["Normal"], fontName="Helvetica-Bold",
@@ -49,24 +49,24 @@ def _estilos():
         ),
         "corpo": ParagraphStyle(
             "AvaCorpoEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=8, leading=9.8, alignment=TA_JUSTIFY,
+            fontSize=9, leading=12.15, alignment=TA_JUSTIFY,
             textColor=TEXTO, spaceAfter=0.8 * mm,
         ),
         "prescricao": ParagraphStyle(
             "AvaPrescricaoEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=10, leading=14, alignment=TA_LEFT, textColor=TEXTO,
+            fontSize=9, leading=12.15, alignment=TA_LEFT, textColor=TEXTO,
         ),
         "tag": ParagraphStyle(
             "AvaTagEmail", parent=base["Normal"], fontName="Helvetica-Bold",
-            fontSize=7, leading=8, textColor=OLIVA, alignment=TA_CENTER,
+            fontSize=7.5, leading=9, textColor=OLIVA, alignment=TA_CENTER,
         ),
         "legal": ParagraphStyle(
             "AvaLegalEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=4.8, leading=5.5, alignment=TA_CENTER, textColor=TEXTO,
+            fontSize=5.25, leading=6, alignment=TA_CENTER, textColor=TEXTO,
         ),
         "profissional": ParagraphStyle(
             "AvaProfissionalEmail", parent=base["Normal"], fontName="Helvetica",
-            fontSize=5.8, leading=6.8, alignment=TA_CENTER,
+            fontSize=6, leading=6.72, alignment=TA_CENTER,
             textColor=colors.HexColor("#315c35"),
         ),
     }
@@ -85,14 +85,14 @@ def _imagem_estatica(nome, largura, altura):
 def _documento(buffer, titulo, paciente):
     return SimpleDocTemplate(
         buffer, pagesize=A4,
-        rightMargin=20 * mm, leftMargin=20 * mm,
-        topMargin=8 * mm, bottomMargin=8 * mm,
+        rightMargin=22 * mm, leftMargin=22 * mm,
+        topMargin=8 * mm, bottomMargin=11 * mm,
         title=f"{titulo} - {paciente.nome}",
         author="Ava Curativos",
     )
 
 
-def _cabecalho(estilos, altura=13 * mm):
+def _cabecalho(estilos, altura=12.7 * mm):
     marca = Paragraph(
         "<b>Ava Curativos</b>",
         ParagraphStyle("AvaMarcaEmail", fontName="Helvetica-Bold",
@@ -101,12 +101,12 @@ def _cabecalho(estilos, altura=13 * mm):
     contato = Paragraph(
         "Contato: (75) 98141-9840<br/>Instagram: @enfaannavitoria",
         ParagraphStyle("AvaContatoEmail", fontName="Helvetica-Bold",
-                       fontSize=6, leading=7, textColor=colors.white,
+                       fontSize=7.5, leading=9, textColor=colors.white,
                        alignment=TA_RIGHT),
     )
-    logo = _imagem_estatica("logo_ava.png", 11 * mm, 11 * mm)
+    logo = _imagem_estatica("logo_ava.png", 9.5 * mm, 9.5 * mm)
     tabela = Table([[logo or "", marca, contato]],
-                   colWidths=[16 * mm, 89 * mm, 65 * mm], rowHeights=[altura])
+                   colWidths=[13 * mm, 88 * mm, 65 * mm], rowHeights=[altura])
     tabela.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), VERDE),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
@@ -125,7 +125,7 @@ def _rodape(estilos):
         "DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.",
         estilos["legal"],
     )
-    assinatura = _imagem_estatica("assinatura.png", 15 * mm, 8 * mm)
+    assinatura = _imagem_estatica("assinatura.png", 18 * mm, 12 * mm)
     profissional = Paragraph(
         "____________________________________<br/>"
         "Enfa. Anna Vitória Alves<br/>"
@@ -136,9 +136,9 @@ def _rodape(estilos):
     )
     bloco = [assinatura] if assinatura else []
     bloco.append(profissional)
-    folha_base = _imagem_estatica("folha_base.png", 23 * mm, 18 * mm)
+    folha_base = _imagem_estatica("folha_base.png", 25 * mm, 25 * mm)
     tabela = Table([[legal, bloco, folha_base or ""]],
-                   colWidths=[43 * mm, 82 * mm, 35 * mm], hAlign="CENTER")
+                   colWidths=[38.4 * mm, 60.9 * mm, 25.1 * mm], hAlign="CENTER")
     tabela.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
@@ -184,13 +184,13 @@ def _imagem_foto(foto):
     """Usa o caminho local do storage quando disponível, evitando cópia desnecessária."""
     try:
         caminho = foto.imagem.path
-        return ReportLabImage(caminho, width=75 * mm, height=19 * mm, kind="proportional")
+        return ReportLabImage(caminho, width=53 * mm, height=19.05 * mm, kind="proportional")
     except (AttributeError, NotImplementedError, OSError, ValueError):
         try:
             foto.imagem.open("rb")
             dados = BytesIO(foto.imagem.read())
             foto.imagem.close()
-            return ReportLabImage(dados, width=75 * mm, height=19 * mm, kind="proportional")
+            return ReportLabImage(dados, width=53 * mm, height=19.05 * mm, kind="proportional")
         except Exception:
             try:
                 foto.imagem.close()
@@ -262,9 +262,9 @@ def gerar_pdf_consulta(consulta, fotos):
     estilos = _estilos()
     buffer = BytesIO()
     doc = _documento(buffer, "Evolução de Enfermagem", paciente)
-    story = [_cabecalho(estilos), Spacer(1, 2 * mm)]
+    story = [_cabecalho(estilos), Spacer(1, 2.65 * mm)]
 
-    topo_img = _imagem_estatica("folha_topo.png", 38 * mm, 8 * mm)
+    topo_img = _imagem_estatica("folha_topo.png", 39.7 * mm, 20 * mm)
     if topo_img:
         story.extend([topo_img, Spacer(1, 0.5 * mm)])
 
@@ -291,7 +291,7 @@ def gerar_pdf_consulta(consulta, fotos):
         ("TOPPADDING", (0, 0), (-1, -1), 0),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
     ]))
-    story.extend([topo, Spacer(1, 0.5 * mm)])
+    story.extend([topo, Spacer(1, 1.05 * mm)])
 
     for rotulo, valor in (
         ("PACIENTE:", paciente.nome.upper()),
@@ -303,11 +303,9 @@ def gerar_pdf_consulta(consulta, fotos):
             f'<font color="#4f6842"><b>{rotulo}</b></font> {_texto(valor)}',
             estilos["info"],
         ))
-    story.extend([Spacer(1, 0.5 * mm), _linha()])
+    story.extend([Spacer(1, 1.85 * mm), _linha()])
 
-    anamnese = consulta.anamnese or (
-        consulta.descricao if not consulta.diagnostico_clinico and not consulta.conduta else ""
-    )
+    anamnese = consulta.anamnese or ""
     if anamnese:
         story.extend([
             Paragraph("• ANAMNESE", estilos["secao"]),
@@ -320,12 +318,12 @@ def gerar_pdf_consulta(consulta, fotos):
         ])
 
     tags = []
-    if paciente.diabetes or consulta.diabetes:
+    if consulta.diabetes:
         tags.append("DM")
-    if paciente.hipertensao or consulta.hipertensao:
+    if consulta.hipertensao:
         tags.append("HAS")
     if tags:
-        story.extend([Spacer(1, 0.5 * mm), _marcadores(tags, estilos)])
+        story.extend([Spacer(1, 1.85 * mm), _marcadores(tags, estilos)])
 
     fotos_renderizadas = [
         imagem for imagem in (_imagem_foto(f) for f in list(fotos or [])[:6])
@@ -336,18 +334,18 @@ def gerar_pdf_consulta(consulta, fotos):
             Spacer(1, 1.5 * mm),
             Paragraph("FOTOGRAFIAS DO ATENDIMENTO", estilos["secao"]),
         ])
-        # Duas fotografias por linha, com a mesma altura visual da grade do template.
+        # Três fotografias por linha, como no grid CSS do template oficial.
         linhas = []
-        for i in range(0, len(fotos_renderizadas), 2):
-            linha = fotos_renderizadas[i:i + 2]
-            if len(linha) == 1:
+        for i in range(0, len(fotos_renderizadas), 3):
+            linha = fotos_renderizadas[i:i + 3]
+            while len(linha) < 3:
                 linha.append("")
             linhas.append(linha)
-        galeria = Table(linhas, colWidths=[85 * mm, 85 * mm], hAlign="CENTER")
+        galeria = Table(linhas, colWidths=[55.33 * mm, 55.33 * mm, 55.34 * mm], hAlign="CENTER")
         galeria.setStyle(TableStyle([
             ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("ALIGN", (0, 0), (-1, -1), "CENTER"),
-            ("BOX", (0, 0), (-1, -1), 0.5, OLIVA),
+            ("BOX", (0, 0), (-1, -1), 0.6, OLIVA),
             ("INNERGRID", (0, 0), (-1, -1), 0.3, BORDA_TAG),
             ("LEFTPADDING", (0, 0), (-1, -1), 1 * mm),
             ("RIGHTPADDING", (0, 0), (-1, -1), 1 * mm),
@@ -356,7 +354,7 @@ def gerar_pdf_consulta(consulta, fotos):
         ]))
         story.append(galeria)
 
-    story.extend([Spacer(1, 2 * mm), _rodape(estilos)])
+    story.extend([Spacer(1, 20 * mm), _rodape(estilos)])
     doc.build(story)
     return buffer.getvalue()
 
