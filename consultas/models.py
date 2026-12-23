@@ -81,6 +81,9 @@ class Consulta(models.Model):
         auto_now=True
     )
 
+    pdf_arquivo = models.BinaryField(null=True, blank=True)
+    pdf_nome = models.CharField(max_length=180, blank=True, default="")
+
     status = models.CharField(
         max_length=20,
         choices=[
@@ -257,6 +260,9 @@ class Prescricao(models.Model):
     texto = models.TextField(
         verbose_name="Prescrição"
     )
+
+    pdf_arquivo = models.BinaryField(null=True, blank=True)
+    pdf_nome = models.CharField(max_length=180, blank=True, default="")
 
     criada_em = models.DateTimeField(
         auto_now_add=True
