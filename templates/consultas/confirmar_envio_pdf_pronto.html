@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Confirmar envio — Ava Curativos{% endblock %}
+{% block content %}
+<div class="container" style="max-width:680px;margin:35px auto;padding:25px;background:#fff;border:1px solid #ddd;border-radius:12px;">
+  <h2 style="color:#0b3f25;">Enviar PDF por e-mail</h2>
+  <p>O arquivo já foi gerado, salvo e conferido na etapa anterior. O sistema enviará exatamente esse arquivo, sem gerar ou converter outro PDF.</p>
+  <div style="padding:14px;background:#f2f5ef;border-left:4px solid #4f6842;border-radius:6px;margin:18px 0;">
+    <strong>Arquivo pronto:</strong> {{ nome_arquivo }}<br>
+    <strong>Tamanho:</strong> {{ tamanho_kb }} KB<br>
+    <strong>Destinatário:</strong> {{ email_destino }}
+  </div>
+  <form method="post" action="{% url 'enviar_pdf_email_pronto' consulta_id token %}">
+    {% csrf_token %}
+    <button type="submit" style="background:#315c35;color:white;border:0;border-radius:7px;padding:12px 18px;font-weight:bold;cursor:pointer;">Enviar este PDF por e-mail</button>
+    <a href="{% url 'revisar_pdf_email_consulta' consulta_id token %}" style="margin-left:12px;color:#315c35;">Voltar e conferir PDF</a>
+  </form>
+</div>
+{% endblock %}
