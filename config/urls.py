@@ -8,7 +8,7 @@ from usuarios.views import login_view, logout_view, cadastro_usuario
 from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente, alterar_status_paciente, excluir_paciente
 from consultas.views import nova_consulta, editar_consulta, prescrever_consulta
 from consultas.prescricao_views import ver_prescricao
-from consultas.email_views import confirmar_envio_pdf, baixar_pdf, visualizar_pdf, preparar_pdf_email_consulta, revisar_pdf_email_consulta, arquivo_pdf_email_pronto, enviar_pdf_email_pronto
+from consultas.email_views import confirmar_envio_pdf, baixar_pdf, visualizar_pdf, preparar_pdf_email_consulta, revisar_pdf_email_consulta, arquivo_pdf_email_pronto, liberar_envio_pdf_email, confirmar_envio_pdf_pronto, enviar_pdf_email_pronto
 from gestao.views import painel_gestao
 from consultas.views import historico_consultas
 from consultas.views import (
@@ -82,6 +82,8 @@ urlpatterns = [
     path('consulta/<int:id>/pdf/preparar-email/', preparar_pdf_email_consulta, name='preparar_pdf_email_consulta'),
     path('consulta/<int:id>/pdf/revisar-email/<str:token>/', revisar_pdf_email_consulta, name='revisar_pdf_email_consulta'),
     path('consulta/<int:id>/pdf/arquivo-pronto/<str:token>/', arquivo_pdf_email_pronto, name='arquivo_pdf_email_pronto'),
+    path('consulta/<int:id>/pdf/liberar-envio/<str:token>/', liberar_envio_pdf_email, name='liberar_envio_pdf_email'),
+    path('consulta/<int:id>/pdf/confirmar-envio/<str:token>/', confirmar_envio_pdf_pronto, name='confirmar_envio_pdf_pronto'),
     path('consulta/<int:id>/pdf/enviar-pronto/<str:token>/', enviar_pdf_email_pronto, name='enviar_pdf_email_pronto'),
     path('consulta/<int:id>/prescrever/', prescrever_consulta, name='prescrever_consulta'),
     path('consulta/<int:id>/prescricao/ver/', ver_prescricao, name='ver_prescricao'),
