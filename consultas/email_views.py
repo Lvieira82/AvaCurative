@@ -204,7 +204,7 @@ def preparar_pdf_email_consulta(request, id):
         messages.error(request, "Não foi possível gerar e salvar o PDF. O e-mail não foi enviado.")
         return redirect("imprimir_consulta", id=id)
 
-    return redirect("confirmar_envio_pdf_pronto", id=id, token=token)
+    return redirect("revisar_pdf_email_consulta", id=id, token=token)
 
 
 @login_required
