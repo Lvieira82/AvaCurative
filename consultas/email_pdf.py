@@ -102,7 +102,7 @@ def _renderizar_pdf(template, contexto, request):
         base_url=request.build_absolute_uri("/"),
         url_fetcher=lambda url: _url_fetcher(url, default_url_fetcher),
         media_type="print",
-    ).write_pdf()
+    ).write_pdf(optimize_images=True)
 
 
 def _idade_paciente(paciente):
