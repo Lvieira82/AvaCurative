@@ -78,7 +78,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   {{ form.texto }}
   {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
   <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da prescrição"></div>
-  <div class="texto-impressao" id="textoImpressao"></div>
+  <div class="texto-impressao" id="textoImpressao">{% if pdf_mode %}{{ texto_prescricao_pdf|safe }}{% endif %}</div>
  <div class="rodape-final">
   <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
   <div class="assinatura-area">
