@@ -1,10 +1,9 @@
 from django.utils import timezone
 
 from django.template.loader import render_to_string
-from weasyprint import HTML
-
-
 def _renderizar_pdf(request, template, contexto):
+    from weasyprint import HTML
+
     html = render_to_string(template, contexto, request=request)
     return HTML(
         string=html,
