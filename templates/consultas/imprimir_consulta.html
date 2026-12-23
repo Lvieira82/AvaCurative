@@ -65,9 +65,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 <body>
 <a href="{% url 'detalhe_consulta' consulta.id %}" class="btn-voltar-tela">← Voltar</a>
 <div class="acoes-documento">
- <a href="{% url 'baixar_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print">⬇ Baixar PDF</a>
- <a href="{% url 'visualizar_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print" target="_blank" rel="noopener">🖨 Imprimir</a>
- <form method="post" action="{% url 'preparar_pdf_email_consulta' consulta.id %}" style="display:inline;">{% csrf_token %}{% for foto in fotos %}<input type="hidden" name="fotos" value="{{ foto.id }}">{% endfor %}<button type="submit" class="btn-print">✉ Gerar PDF e avançar para envio</button></form>
+ <form method="post" action="{% url 'preparar_pdf_email_consulta' consulta.id %}" style="display:inline;">{% csrf_token %}{% for foto in fotos %}<input type="hidden" name="fotos" value="{{ foto.id }}">{% endfor %}<button type="submit" class="btn-print">🖨 Gerar PDF para imprimir e salvar</button></form>
 </div>
 <div class="folha">
  <div class="faixa-superior">
