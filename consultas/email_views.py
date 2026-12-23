@@ -204,7 +204,7 @@ def preparar_pdf_email_consulta(request, id):
         messages.error(request, "Não foi possível gerar e salvar o PDF. O e-mail não foi enviado.")
         return redirect("imprimir_consulta", id=id)
 
-    return redirect("revisar_pdf_email_consulta", id=id, token=token)
+    return redirect("confirmar_envio_pdf_pronto", id=id, token=token)
 
 
 @login_required
@@ -303,7 +303,7 @@ def enviar_pdf_email_pronto(request, id, token):
 
         email = EmailMessage(
             subject="Evolução de enfermagem - Ava Curativos",
-            body=f"Olá, {paciente.nome}.\\n\\nSegue em anexo o PDF da sua evolução de enfermagem.\\n\\nAva Curativos",
+            body=f"Olá, {paciente.nome}.\n\nSegue em anexo o PDF da sua evolução de enfermagem.\n\nAva Curativos",
             from_email=None,
             to=[dados["email"]],
         )
