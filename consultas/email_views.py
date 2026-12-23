@@ -245,6 +245,42 @@ def arquivo_pdf_email_pronto(request, id, token):
 
 
 @login_required
+def liberar_envio_pdf_email(request, id, token):
+    """Só libera a etapa de envio após confirmação explícita de impressão/salvamento."""
+    if request.method != "POST" or request.POST.get("confirmo_salvamento") != "sim":
+        messages.error(request, "Confirme que conferiu e salvou o PDF antes de continuar.")
+        return redirect("revisar_pdf_email_consulta", id=id, token=token)
+
+    chave = _chave_pdf_pronto(token)
+    dados = request.session.get(chave)
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk:
+        messages.error(request, "O PDF preparado não está mais disponível. Gere novamente.")
+        return redirect("imprimir_consulta", id=id)
+
+    dados["pronto_para_envio"] = True
+    request.session[chave] = dados
+    request.session.modified = True
+    return redirect("confirmar_envio_pdf_pronto", id=id, token=token)
+
+
+@login_required
+def confirmar_envio_pdf_pronto(request, id, token):
+    """Segunda tela, exibida somente após a confirmação da etapa anterior."""
+    dados = request.session.get(_chave_pdf_pronto(token))
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk or not dados.get("pronto_para_envio"):
+        messages.error(request, "Finalize primeiro a conferência e o salvamento do PDF.")
+        return redirect("imprimir_consulta", id=id)
+
+    return render(request, "consultas/confirmar_envio_pdf_pronto.html", {
+        "consulta_id": id,
+        "token": token,
+        "email_destino": dados["email"],
+        "nome_arquivo": dados["filename"],
+        "tamanho_kb": round(dados["size"] / 1024, 1),
+    })
+
+
+@login_required
 def enviar_pdf_email_pronto(request, id, token):
     """Anexa ao e-mail o arquivo salvo anteriormente, sem renderizá-lo de novo."""
     if request.method != "POST":
@@ -252,8 +288,8 @@ def enviar_pdf_email_pronto(request, id, token):
 
     chave = _chave_pdf_pronto(token)
     dados = request.session.get(chave)
-    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk:
-        messages.error(request, "O PDF preparado não está mais disponível. Gere o documento novamente.")
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk or not dados.get("pronto_para_envio"):
+        messages.error(request, "O PDF preparado ainda não foi confirmado para envio. Gere e confira o documento novamente.")
         return redirect("imprimir_consulta", id=id)
 
     try:
