@@ -280,7 +280,6 @@ def gerar_pdf_consulta(consulta, fotos):
         tabela.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, -1), FUNDO_TAG),
             ("BOX", (0, 0), (-1, -1), 0.5, BORDA_TAG),
-            ("ROUNDEDCORNERS", [3, 3, 3, 3]),
             ("LEFTPADDING", (0, 0), (-1, -1), 4 * mm),
             ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm),
             ("TOPPADDING", (0, 0), (-1, -1), 2 * mm),
