@@ -4,7 +4,6 @@ from django.core.mail import EmailMessage
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Consulta, Prescricao
-from .email_pdf import gerar_pdf_consulta, gerar_pdf_prescricao
 
 
 @login_required
@@ -45,14 +44,14 @@ def confirmar_envio_pdf(request, tipo, id):
             messages.info(request, "Envio cancelado.")
         else:
             try:
+                if not objeto.pdf_arquivo:
+                    raise ValueError("O PDF definitivo ainda não foi gerado. Salve o documento antes de enviar.")
+                conteudo = bytes(objeto.pdf_arquivo)
+                nome_arquivo = objeto.pdf_nome or (f"evolucao_consulta_{objeto.id}.pdf" if tipo == "consulta" else f"prescricao_{objeto.id}.pdf")
                 if tipo == "consulta":
-                    conteudo = gerar_pdf_consulta(objeto, fotos)
-                    nome_arquivo = f"evolucao_consulta_{objeto.id}.pdf"
                     assunto = "Evolução de enfermagem - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo o PDF da sua evolução de enfermagem.\n\nAva Curativos"
                 else:
-                    conteudo = gerar_pdf_prescricao(objeto)
-                    nome_arquivo = f"prescricao_{objeto.id}.pdf"
                     assunto = "Prescrição - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo sua prescrição.\n\nAva Curativos"
 
