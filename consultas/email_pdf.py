@@ -111,13 +111,16 @@ def _cabecalho(estilos, altura=15 * mm):
                        fontSize=6.5, leading=8, textColor=colors.white,
                        alignment=TA_RIGHT),
     )
-    tabela = Table([[marca, contato]], colWidths=[105 * mm, 65 * mm],
+    logo = _imagem_estatica("logo_ava.png", 12 * mm, 12 * mm)
+    tabela = Table([[logo or "", marca, contato]],
+                   colWidths=[18 * mm, 87 * mm, 65 * mm],
                    rowHeights=[altura])
     tabela.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, -1), VERDE),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
-        ("LEFTPADDING", (0, 0), (-1, -1), 4 * mm),
-        ("RIGHTPADDING", (0, 0), (-1, -1), 4 * mm),
+        ("ALIGN", (0, 0), (0, 0), "CENTER"),
+        ("LEFTPADDING", (0, 0), (-1, -1), 3 * mm),
+        ("RIGHTPADDING", (0, 0), (-1, -1), 3 * mm),
         ("TOPPADDING", (0, 0), (-1, -1), 1 * mm),
         ("BOTTOMPADDING", (0, 0), (-1, -1), 1 * mm),
     ]))
@@ -139,17 +142,18 @@ def _rodape(estilos):
         "Instagram: @enfaannavitoria",
         estilos["profissional"],
     )
-    bloco_assinatura = []
-    if assinatura:
-        bloco_assinatura.append(assinatura)
-    bloco_assinatura.append(profissional)
-
     folha_base = _imagem_estatica("folha_base.png", 23 * mm, 25 * mm)
     tabela = Table(
-        [[legal, bloco_assinatura, folha_base or ""]],
+        [
+            [legal, assinatura or "", folha_base or ""],
+            ["", profissional, ""],
+        ],
         colWidths=[43 * mm, 82 * mm, 35 * mm],
         hAlign="CENTER",
     )
+    tabela.setStyle(TableStyle([
+        ("SPAN", (0, 0), (0, 1)),
+        ("SPAN", (2, 0), (2, 1)),
     tabela.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
