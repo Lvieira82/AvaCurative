@@ -36,7 +36,7 @@ def _estilos():
         ),
         "data": ParagraphStyle(
             "AvaDataEmail", parent=base["Normal"], fontName="Helvetica-Bold",
-            fontSize=8, leading=9, alignment=TA_RIGHT, textColor=TEXTO,
+            fontSize=9, leading=10.8, alignment=TA_RIGHT, textColor=TEXTO,
         ),
         "info": ParagraphStyle(
             "AvaInfoEmail", parent=base["Normal"], fontName="Helvetica",
@@ -101,7 +101,7 @@ def _cabecalho(estilos, altura=12.7 * mm):
     contato = Paragraph(
         "Contato: (75) 98141-9840<br/>Instagram: @enfaannavitoria",
         ParagraphStyle("AvaContatoEmail", fontName="Helvetica-Bold",
-                       fontSize=6, leading=7, textColor=colors.white,
+                       fontSize=7.5, leading=9, textColor=colors.white,
                        alignment=TA_RIGHT),
     )
     logo = _imagem_estatica("logo_ava.png", 9.5 * mm, 9.5 * mm)
@@ -190,7 +190,7 @@ def _imagem_foto(foto):
             foto.imagem.open("rb")
             dados = BytesIO(foto.imagem.read())
             foto.imagem.close()
-            return ReportLabImage(dados, width=75 * mm, height=19 * mm, kind="proportional")
+            return ReportLabImage(dados, width=53 * mm, height=19.05 * mm, kind="proportional")
         except Exception:
             try:
                 foto.imagem.close()
@@ -305,9 +305,7 @@ def gerar_pdf_consulta(consulta, fotos):
         ))
     story.extend([Spacer(1, 1.85 * mm), _linha()])
 
-    anamnese = consulta.anamnese or (
-        consulta.descricao if not consulta.diagnostico_clinico and not consulta.conduta else ""
-    )
+    anamnese = consulta.anamnese or ""
     if anamnese:
         story.extend([
             Paragraph("• ANAMNESE", estilos["secao"]),
@@ -325,7 +323,7 @@ def gerar_pdf_consulta(consulta, fotos):
     if consulta.hipertensao:
         tags.append("HAS")
     if tags:
-        story.extend([Spacer(1, 0.5 * mm), _marcadores(tags, estilos)])
+        story.extend([Spacer(1, 1.85 * mm), _marcadores(tags, estilos)])
 
     fotos_renderizadas = [
         imagem for imagem in (_imagem_foto(f) for f in list(fotos or [])[:6])
@@ -356,7 +354,7 @@ def gerar_pdf_consulta(consulta, fotos):
         ]))
         story.append(galeria)
 
-    story.extend([Spacer(1, 2.12 * mm), _rodape(estilos)])
+    story.extend([Spacer(1, 20 * mm), _rodape(estilos)])
     doc.build(story)
     return buffer.getvalue()
 
