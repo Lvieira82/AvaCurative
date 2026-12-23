@@ -99,7 +99,7 @@ def _renderizar_pdf(template, contexto, request):
     html = render_to_string(template, contexto, request=request)
     return HTML(
         string=html,
-        base_url=str(settings.BASE_DIR),
+        base_url=request.build_absolute_uri("/"),
         url_fetcher=lambda url: _url_fetcher(url, default_url_fetcher),
         media_type="print",
     ).write_pdf()
