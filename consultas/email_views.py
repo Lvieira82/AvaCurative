@@ -1,7 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage
+from django.core.files.base import ContentFile
+from django.core.files.storage import default_storage
 from django.http import HttpResponse
+from django.urls import reverse
+import uuid
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Consulta, Prescricao
@@ -157,3 +161,124 @@ def visualizar_pdf(request, tipo, id):
     resposta["Content-Disposition"] = f'inline; filename="evolucao_consulta_{objeto.id}.pdf"'
     resposta["Content-Length"] = str(len(conteudo))
     return resposta
+
+
+def _chave_pdf_pronto(token):
+    return f"pdf_email_pronto_{token}"
+
+
+@login_required
+def preparar_pdf_email_consulta(request, id):
+    """Gera e persiste uma única cópia do PDF antes de liberar o envio."""
+    if request.method != "POST":
+        return redirect("imprimir_consulta", id=id)
+
+    consulta = get_object_or_404(
+        Consulta.objects.select_related("paciente"),
+        id=id,
+    )
+    paciente = consulta.paciente
+    if not paciente or not paciente.email:
+        messages.error(request, "O paciente não possui e-mail cadastrado.")
+        return redirect("detalhe_consulta", id=id)
+
+    fotos_ids = request.POST.getlist("fotos")
+    fotos = consulta.fotos.filter(id__in=fotos_ids)[:6] if fotos_ids else consulta.fotos.none()
+
+    try:
+        # Este é o único ponto em que o PDF é renderizado neste fluxo.
+        conteudo = gerar_pdf_consulta(consulta, fotos, request)
+        token = uuid.uuid4().hex
+        nome = f"documentos_email/{request.user.pk}/evolucao_{consulta.pk}_{token}.pdf"
+        caminho = default_storage.save(nome, ContentFile(conteudo))
+        request.session[_chave_pdf_pronto(token)] = {
+            "path": caminho,
+            "consulta_id": consulta.pk,
+            "user_id": request.user.pk,
+            "email": paciente.email,
+            "filename": f"evolucao_consulta_{consulta.pk}.pdf",
+            "size": len(conteudo),
+        }
+        request.session.modified = True
+    except Exception:
+        messages.error(request, "Não foi possível gerar e salvar o PDF. O e-mail não foi enviado.")
+        return redirect("imprimir_consulta", id=id)
+
+    return redirect("revisar_pdf_email_consulta", id=id, token=token)
+
+
+@login_required
+def revisar_pdf_email_consulta(request, id, token):
+    """Segunda tela: apresenta o PDF já salvo e só então libera o envio."""
+    dados = request.session.get(_chave_pdf_pronto(token))
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk:
+        messages.error(request, "O PDF preparado não está mais disponível. Gere o documento novamente.")
+        return redirect("imprimir_consulta", id=id)
+
+    return render(request, "consultas/revisar_pdf_email.html", {
+        "consulta_id": id,
+        "token": token,
+        "email_destino": dados["email"],
+        "nome_arquivo": dados["filename"],
+        "tamanho_kb": round(dados["size"] / 1024, 1),
+        "url_pdf": reverse("arquivo_pdf_email_pronto", args=[id, token]),
+    })
+
+
+@login_required
+def arquivo_pdf_email_pronto(request, id, token):
+    """Serve os mesmos bytes persistidos que serão anexados ao e-mail."""
+    dados = request.session.get(_chave_pdf_pronto(token))
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk:
+        return HttpResponse("PDF não encontrado ou sessão expirada.", status=404)
+
+    try:
+        with default_storage.open(dados["path"], "rb") as arquivo:
+            conteudo = arquivo.read()
+    except Exception:
+        return HttpResponse("O PDF salvo não está mais disponível.", status=404)
+
+    resposta = HttpResponse(conteudo, content_type="application/pdf")
+    resposta["Content-Disposition"] = f'inline; filename="{dados["filename"]}"'
+    resposta["Content-Length"] = str(len(conteudo))
+    return resposta
+
+
+@login_required
+def enviar_pdf_email_pronto(request, id, token):
+    """Anexa ao e-mail o arquivo salvo anteriormente, sem renderizá-lo de novo."""
+    if request.method != "POST":
+        return redirect("revisar_pdf_email_consulta", id=id, token=token)
+
+    chave = _chave_pdf_pronto(token)
+    dados = request.session.get(chave)
+    if not dados or dados.get("consulta_id") != id or dados.get("user_id") != request.user.pk:
+        messages.error(request, "O PDF preparado não está mais disponível. Gere o documento novamente.")
+        return redirect("imprimir_consulta", id=id)
+
+    try:
+        with default_storage.open(dados["path"], "rb") as arquivo:
+            conteudo = arquivo.read()
+
+        consulta = get_object_or_404(Consulta.objects.select_related("paciente"), id=id)
+        paciente = consulta.paciente
+        if not paciente or paciente.email != dados["email"]:
+            raise ValueError("O e-mail do paciente foi alterado após a preparação do PDF.")
+
+        email = EmailMessage(
+            subject="Evolução de enfermagem - Ava Curativos",
+            body=f"Olá, {paciente.nome}.\\n\\nSegue em anexo o PDF da sua evolução de enfermagem.\\n\\nAva Curativos",
+            from_email=None,
+            to=[dados["email"]],
+        )
+        email.attach(dados["filename"], conteudo, "application/pdf")
+        email.send(fail_silently=False)
+
+        default_storage.delete(dados["path"])
+        request.session.pop(chave, None)
+        request.session.modified = True
+        messages.success(request, f"PDF salvo e enviado com sucesso para {dados['email']}.")
+        return redirect("detalhe_consulta", id=id)
+    except Exception:
+        messages.error(request, "Não foi possível enviar o PDF salvo. O arquivo preparado foi mantido para nova tentativa.")
+        return redirect("revisar_pdf_email_consulta", id=id, token=token)
