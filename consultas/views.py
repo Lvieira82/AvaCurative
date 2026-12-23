@@ -8,7 +8,7 @@ from django.utils import timezone
 from .models import AgendaConsulta
 from .forms import ConsultaForm
 from datetime import time
-from django.http import JsonResponse
+from django.http import JsonResponse, HttpResponse
 from django.core.mail import send_mail
 from django.conf import settings
 from pacientes.models import Paciente
@@ -20,6 +20,7 @@ from .models import Consulta, AuditoriaConsulta, FotoConsulta, Prescricao, Retor
 from django.utils import timezone
 from django.contrib import messages
 from .forms import ConsultaForm, PrescricaoForm
+from .documentos_pdf import gerar_pdf_consulta, gerar_pdf_prescricao
 
 
 HORARIOS_PADRAO = [
@@ -341,15 +342,19 @@ def editar_consulta(request, id):
                 ),
             )
 
-            messages.success(
-                request,
-                "Consulta salva definitivamente com sucesso."
-            )
+            try:
+                pdf = gerar_pdf_consulta(request, consulta_atualizada)
+                consulta_atualizada.pdf_arquivo = pdf
+                consulta_atualizada.pdf_nome = f"evolucao_consulta_{consulta_atualizada.id}.pdf"
+                consulta_atualizada.save(update_fields=["pdf_arquivo", "pdf_nome"])
+                messages.success(request, "Consulta salva e PDF definitivo armazenado. Imprimir e enviar por e-mail estão disponíveis.")
+            except Exception:
+                consulta_atualizada.pdf_arquivo = None
+                consulta_atualizada.pdf_nome = ""
+                consulta_atualizada.save(update_fields=["pdf_arquivo", "pdf_nome"])
+                messages.error(request, "A consulta foi salva, mas não foi possível gerar o PDF. Imprimir e enviar por e-mail permanecerão indisponíveis.")
 
-            return redirect(
-                "detalhe_consulta",
-                id=consulta_atualizada.id
-            )
+            return redirect("detalhe_consulta", id=consulta_atualizada.id)
 
     else:
         form = ConsultaForm(instance=consulta)
@@ -549,37 +554,13 @@ def marcar_retorno(request, id):
 
 @login_required
 def imprimir_consulta(request, id):
-
-    consulta = get_object_or_404(
-        Consulta,
-        id=id
-    )
-
-    fotos_ids = request.GET.getlist("fotos")
-
-    if fotos_ids:
-        fotos = consulta.fotos.filter(
-            id__in=fotos_ids
-        )[:6]
-    else:
-        fotos = consulta.fotos.none()
-
-    hoje = timezone.localdate()
-    nascimento = consulta.paciente.data_nascimento
-    idade = hoje.year - nascimento.year - (
-        (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
-    )
-
-    return render(
-        request,
-        "consultas/imprimir_consulta.html",
-        {
-            "consulta": consulta,
-            "paciente": consulta.paciente,
-            "idade": idade,
-            "fotos": fotos,
-        }
-    )
+    consulta = get_object_or_404(Consulta, id=id)
+    if not consulta.pdf_arquivo:
+        messages.error(request, "O PDF desta consulta ainda não foi gerado. Salve a consulta novamente.")
+        return redirect("detalhe_consulta", id=id)
+    response = HttpResponse(bytes(consulta.pdf_arquivo), content_type="application/pdf")
+    response["Content-Disposition"] = 'inline; filename="%s"' % (consulta.pdf_nome or "consulta_%s.pdf" % id)
+    return response
 
 @login_required
 def prescrever_consulta(request, id):
@@ -605,8 +586,18 @@ def prescrever_consulta(request, id):
             prescricao.paciente = paciente
             prescricao.consulta = consulta
             prescricao.save()
-            messages.success(request, "Prescrição salva com sucesso.")
-            return redirect("detalhe_consulta", id=consulta.id)
+            try:
+                pdf = gerar_pdf_prescricao(request, prescricao)
+                prescricao.pdf_arquivo = pdf
+                prescricao.pdf_nome = f"prescricao_{prescricao.id}.pdf"
+                prescricao.save(update_fields=["pdf_arquivo", "pdf_nome"])
+                messages.success(request, "Prescrição salva e PDF definitivo armazenado.")
+            except Exception:
+                prescricao.pdf_arquivo = None
+                prescricao.pdf_nome = ""
+                prescricao.save(update_fields=["pdf_arquivo", "pdf_nome"])
+                messages.error(request, "A prescrição foi salva, mas o PDF não pôde ser gerado. Imprimir e enviar estão indisponíveis.")
+            return redirect("ver_prescricao", id=consulta.id)
     else:
         form = PrescricaoForm(instance=prescricao)
 
