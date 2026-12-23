@@ -128,3 +128,32 @@ def baixar_pdf(request, tipo, id):
     resposta = HttpResponse(conteudo, content_type="application/pdf")
     resposta["Content-Disposition"] = f'attachment; filename="{nome_arquivo}"'
     return resposta
+
+ 
+@login_required
+def visualizar_pdf(request, tipo, id):
+    """Abre no navegador o mesmo PDF binário usado no envio por e-mail."""
+    if tipo != "consulta":
+        messages.error(request, "Tipo de documento inválido para visualização.")
+        return redirect("home")
+
+    objeto = get_object_or_404(
+        Consulta.objects.select_related("paciente"),
+        id=id,
+    )
+    fotos_ids = request.GET.getlist("fotos")
+    fotos = (
+        objeto.fotos.filter(id__in=fotos_ids)[:6]
+        if fotos_ids else objeto.fotos.none()
+    )
+
+    try:
+        conteudo = gerar_pdf_consulta(objeto, fotos, request)
+    except Exception:
+        messages.error(request, "Não foi possível gerar o PDF para impressão.")
+        return redirect("detalhe_consulta", id=id)
+
+    resposta = HttpResponse(conteudo, content_type="application/pdf")
+    resposta["Content-Disposition"] = f'inline; filename="evolucao_consulta_{objeto.id}.pdf"'
+    resposta["Content-Length"] = str(len(conteudo))
+    return resposta
