@@ -1,151 +1,140 @@
-"""Geração de PDFs anexáveis aos e-mails enviados aos pacientes."""
+"""Geração dos PDFs de e-mail usando os mesmos templates da impressão do sistema.
+
+A impressão no navegador e o anexo do e-mail compartilham o HTML/CSS dos
+templates oficiais. Assim, assinatura, cabeçalho, fotografias, formatação e
+paginação não são reconstruídos por um segundo layout em ReportLab.
+"""
 from html.parser import HTMLParser
-from io import BytesIO
+from pathlib import Path
+from urllib.parse import unquote, urlparse
+from datetime import date
+from html import escape
 
 from django.conf import settings
+from django.template.loader import render_to_string
 from django.utils import timezone
-from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_JUSTIFY, TA_LEFT
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
-from reportlab.lib.units import mm
-from reportlab.platypus import (
-    SimpleDocTemplate, Paragraph, Spacer, Table, TableStyle,
-    Image as ReportLabImage, KeepTogether
-)
+from weasyprint import HTML, default_url_fetcher
 
 
-VERDE = colors.HexColor("#0b3f25")
-OLIVA = colors.HexColor("#4f6842")
+class _PrescricaoHTMLSeguro(HTMLParser):
+    """Mantém somente a formatação permitida pelo editor de prescrição."""
 
+    TAGS = {"b", "strong", "i", "em", "br", "div", "p"}
 
-class TextoHTML(HTMLParser):
-    """Converte HTML simples do editor de prescrição em texto seguro."""
     def __init__(self):
-        super().__init__()
+        super().__init__(convert_charrefs=True)
         self.partes = []
 
-    def handle_data(self, data):
-        if data:
-            self.partes.append(data)
-
     def handle_starttag(self, tag, attrs):
-        if tag in ("br", "p", "div"):
-            self.partes.append("\n")
+        tag = tag.lower()
+        if tag not in self.TAGS:
+            return
 
-    def texto(self, html):
-        self.feed(html or "")
-        return "".join(self.partes).strip()
+        if tag == "br":
+            self.partes.append("<br>")
+            return
+
+        atributos = dict(attrs)
+        estilo = atributos.get("style", "")
+        alinhamento = ""
+        for declaracao in estilo.split(";"):
+            nome, separador, valor = declaracao.partition(":")
+            if separador and nome.strip().lower() == "text-align":
+                valor = valor.strip().lower()
+                if valor in {"left", "center", "right", "justify"}:
+                    alinhamento = valor
+                break
+
+        atributo_estilo = f' style="text-align:{alinhamento}"' if alinhamento else ""
+        self.partes.append(f"<{tag}{atributo_estilo}>")
+
+    def handle_endtag(self, tag):
+        tag = tag.lower()
+        if tag in self.TAGS and tag != "br":
+            self.partes.append(f"</{tag}>")
+
+    def handle_data(self, data):
+        self.partes.append(escape(data))
+
+    def html_seguro(self, valor):
+        self.feed(valor or "")
+        return "".join(self.partes)
 
 
-def _paragrafo(texto, estilo):
-    texto = (texto or "").strip()
-    if not texto:
-        return None
-    texto = (texto.replace("&", "&amp;").replace("<", "&lt;")
-             .replace(">", "&gt;").replace("\n", "<br/>"))
-    return Paragraph(texto, estilo)
+def _url_fetcher(url):
+    """Resolve arquivos estáticos e fotos diretamente do disco do servidor."""
+    parsed = urlparse(url)
+    caminho_url = unquote(parsed.path or "")
 
-
-def _base_pdf(titulo, paciente):
-    buffer = BytesIO()
-    doc = SimpleDocTemplate(
-        buffer, pagesize=A4,
-        rightMargin=18*mm, leftMargin=18*mm,
-        topMargin=16*mm, bottomMargin=16*mm,
-        title=f"{titulo} - {paciente.nome}",
-        author="Ava Curativos",
+    mapeamentos = (
+        (settings.STATIC_URL, Path(settings.STATIC_ROOT)),
+        (settings.MEDIA_URL, Path(settings.MEDIA_ROOT)),
     )
-    estilos = getSampleStyleSheet()
-    estilos.add(ParagraphStyle(
-        name="AvaTitulo", parent=estilos["Title"], fontName="Helvetica-Bold",
-        fontSize=16, leading=20, textColor=OLIVA, alignment=TA_CENTER,
-        spaceAfter=5*mm,
-    ))
-    estilos.add(ParagraphStyle(
-        name="AvaCorpo", parent=estilos["BodyText"], fontName="Helvetica",
-        fontSize=9, leading=13, alignment=TA_JUSTIFY, spaceAfter=3*mm,
-    ))
-    estilos.add(ParagraphStyle(
-        name="AvaLabel", parent=estilos["BodyText"], fontName="Helvetica-Bold",
-        fontSize=9, leading=12, textColor=OLIVA, spaceBefore=2*mm,
-        spaceAfter=1*mm,
-    ))
-    estilos.add(ParagraphStyle(
-        name="AvaRodape", parent=estilos["BodyText"], fontSize=7,
-        leading=9, alignment=TA_CENTER, textColor=OLIVA,
-    ))
-    story = []
-    cabecalho = Table(
-        [[Paragraph("<b>Ava Curativos</b>", ParagraphStyle(
-            "marca", parent=estilos["BodyText"], textColor=colors.white,
-            fontSize=13, alignment=TA_CENTER))]],
-        colWidths=[174*mm],
-    )
-    cabecalho.setStyle(TableStyle([
-        ("BACKGROUND", (0,0), (-1,-1), VERDE),
-        ("BOX", (0,0), (-1,-1), 0, VERDE),
-        ("TOPPADDING", (0,0), (-1,-1), 8),
-        ("BOTTOMPADDING", (0,0), (-1,-1), 8),
-    ]))
-    story.extend([cabecalho, Spacer(1, 5*mm),
-                  Paragraph(titulo.upper(), estilos["AvaTitulo"]),
-                  Paragraph(f"<b>Paciente:</b> {paciente.nome}", estilos["AvaCorpo"]),
-                  Paragraph(f"<b>Data de emissão:</b> {timezone.localdate():%d/%m/%Y}", estilos["AvaCorpo"]),
-                  Spacer(1, 2*mm)])
-    return buffer, doc, story, estilos
 
-
-def gerar_pdf_consulta(consulta, fotos):
-    paciente = consulta.paciente
-    buffer, doc, story, estilos = _base_pdf("Evolução de Enfermagem", paciente)
-    campos = [
-        ("Diagnóstico clínico", consulta.diagnostico_clinico),
-        ("Anamnese", consulta.anamnese or consulta.descricao),
-        ("Conduta / evolução", consulta.conduta),
-    ]
-    for titulo, conteudo in campos:
-        if conteudo:
-            story.append(Paragraph(titulo, estilos["AvaLabel"]))
-            p = _paragrafo(conteudo, estilos["AvaCorpo"])
-            if p:
-                story.append(p)
-    marcadores = []
-    if paciente.diabetes or consulta.diabetes:
-        marcadores.append("Diabetes mellitus (DM)")
-    if paciente.hipertensao or consulta.hipertensao:
-        marcadores.append("Hipertensão arterial (HAS)")
-    if marcadores:
-        story.append(Paragraph("Condições clínicas: " + " | ".join(marcadores), estilos["AvaCorpo"]))
-    if fotos:
-        story.append(Paragraph("Fotografias do atendimento", estilos["AvaLabel"]))
-        for foto in fotos:
+    for prefixo, raiz in mapeamentos:
+        prefixo = "/" + prefixo.strip("/") + "/"
+        if caminho_url.startswith(prefixo):
+            relativo = caminho_url[len(prefixo):]
+            arquivo = (raiz / relativo).resolve()
             try:
-                foto.imagem.open("rb")
-                imagem_bytes = BytesIO(foto.imagem.read())
-                foto.imagem.close()
-                img = ReportLabImage(imagem_bytes, width=75*mm, height=48*mm, kind="proportional")
-                story.append(img)
-                story.append(Spacer(1, 2*mm))
-            except (OSError, ValueError):
-                continue
-    story.extend([Spacer(1, 8*mm), Paragraph(
-        "Enfa. Anna Vitória Alves<br/>Estomaterapeuta - COREN-BA: 778832ENF<br/>"
-        "Ava Curativos", estilos["AvaRodape"])])
-    doc.build(story)
-    return buffer.getvalue()
+                arquivo.relative_to(raiz.resolve())
+            except ValueError:
+                return {"string": b"", "mime_type": "application/octet-stream"}
+            if arquivo.is_file():
+                return default_url_fetcher(arquivo.as_uri())
+
+    return default_url_fetcher(url)
 
 
-def gerar_pdf_prescricao(prescricao):
+def _renderizar_pdf(template, contexto, request):
+    html = render_to_string(template, contexto, request=request)
+    return HTML(
+        string=html,
+        base_url=str(settings.BASE_DIR),
+        url_fetcher=_url_fetcher,
+        media_type="print",
+    ).write_pdf()
+
+
+def _idade_paciente(paciente):
+    nascimento = paciente.data_nascimento
+    if not nascimento:
+        return ""
+    hoje = timezone.localdate()
+    return hoje.year - nascimento.year - (
+        (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+    )
+
+
+def gerar_pdf_consulta(consulta, fotos, request):
+    """Gera o anexo a partir do template oficial de impressão da consulta."""
+    return _renderizar_pdf(
+        "consultas/imprimir_consulta.html",
+        {
+            "consulta": consulta,
+            "paciente": consulta.paciente,
+            "idade": _idade_paciente(consulta.paciente),
+            "fotos": fotos,
+            "pdf_mode": True,
+        },
+        request,
+    )
+
+
+def gerar_pdf_prescricao(prescricao, request):
+    """Gera o anexo a partir do template oficial de impressão da prescrição."""
     paciente = prescricao.paciente or prescricao.consulta.paciente
-    buffer, doc, story, estilos = _base_pdf("Prescrição", paciente)
-    parser = TextoHTML()
-    texto = parser.texto(prescricao.texto)
-    p = _paragrafo(texto, estilos["AvaCorpo"])
-    if p:
-        story.append(p)
-    story.extend([Spacer(1, 12*mm), Paragraph(
-        "Enfa. Anna Vitória Alves<br/>Estomaterapeuta - COREN-BA: 778832ENF<br/>"
-        "Ava Curativos", estilos["AvaRodape"])])
-    doc.build(story)
-    return buffer.getvalue()
+    parser = _PrescricaoHTMLSeguro()
+    texto_html = parser.html_seguro(prescricao.texto)
+
+    return _renderizar_pdf(
+        "consultas/prescricao.html",
+        {
+            "prescricao": prescricao,
+            "paciente": paciente,
+            "consulta": prescricao.consulta,
+            "pdf_mode": True,
+            "texto_prescricao_pdf": texto_html,
+        },
+        request,
+    )
