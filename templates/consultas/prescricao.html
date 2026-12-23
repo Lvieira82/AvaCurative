@@ -62,7 +62,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <button type="button" class="btn-formatar" data-command="alignRight" title="Alinhar à direita" aria-label="Alinhar à direita" aria-pressed="false">☷</button>
  <button type="button" class="btn-formatar" data-command="alignJustify" title="Justificar" aria-label="Justificar" aria-pressed="false">▤</button>
  <span class="separador-acoes" aria-hidden="true"></span>
- <button type="button" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n{% if prescricao %}<a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
+ <button type="button" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n{% if prescricao %}<a href="{% url 'baixar_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">⬇ Baixar PDF</a> <a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
 </div>
 <div class="folha">
  <div class="faixa-superior">
