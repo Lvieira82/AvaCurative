@@ -1,0 +1,55 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<title>Prescrição - {{ paciente.nome }}</title>
+<style>
+@page{size:A4;margin:12mm}
+*{box-sizing:border-box}
+body{font-family:Arial,Helvetica,sans-serif;color:#111;margin:0}
+.folha{min-height:270mm;display:flex;flex-direction:column}
+.faixa-superior{background:#0b3f25;color:#fff;padding:9px 18px;display:flex;justify-content:space-between;align-items:center}
+.faixa-logo{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:bold}
+.faixa-logo img{height:36px;width:auto}
+.faixa-contato{text-align:right;font-size:10px;line-height:1.4;font-weight:bold}
+.folha-topo{width:150px;height:auto;margin:12px 0 5px}
+.info p{font-size:12px;margin:4px 0}
+.label{color:#4f6842;font-weight:bold}
+.linha{border-top:2px solid #4f6842;margin:9px 0 14px}
+.texto{font-size:12px;line-height:1.5;text-align:justify;white-space:normal;overflow-wrap:anywhere}
+.texto p,.texto div{margin:0 0 5px}
+.rodape-final{margin-top:auto;position:relative;min-height:48mm;display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.obs-legal{width:150px;font-size:7px;line-height:1.2;text-align:center}
+.assinatura-area{text-align:center;width:260px}
+.assinatura-img{width:75px;height:auto;display:block;margin:0 auto -2px}
+.linha-assinatura{width:220px;border-top:1px solid #555;margin:0 auto 4px}
+.dados-profissional{font-size:9px;line-height:1.15;margin:0;color:#315c35}
+.folha-base{width:120px;height:auto}
+</style>
+</head>
+<body>
+<div class="folha">
+ <div class="faixa-superior">
+  <div class="faixa-logo"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></div>
+  <div class="faixa-contato">Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</div>
+ </div>
+ <img src="{% static 'img/folha_topo.png' %}" class="folha-topo" alt="">
+ <div class="info">
+  <p><span class="label">DATA:</span> {{ prescricao.criada_em|date:"d/m/Y" }}</p>
+  <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
+ </div>
+ <div class="linha"></div>
+ <div class="texto">{{ prescricao.texto|safe }}</div>
+ <div class="rodape-final">
+  <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
+  <div class="assinatura-area">
+   <img src="{% static 'img/assinatura.png' %}" class="assinatura-img" alt="Assinatura">
+   <div class="linha-assinatura"></div>
+   <p class="dados-profissional">Enfa. Anna Vitória Alves<br>Estomaterapeuta - COREN-BA: 778832ENF<br>Feira de Santana-BA<br>Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</p>
+  </div>
+  <img src="{% static 'img/folha_base.png' %}" class="folha-base" alt="">
+ </div>
+</div>
+</body>
+</html>
