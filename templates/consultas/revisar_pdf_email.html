@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}PDF gerado — Ava Curativos{% endblock %}
+{% block content %}
+<div class="container" style="max-width:1000px;margin:28px auto;padding:22px;background:#fff;border:1px solid #ddd;border-radius:12px;">
+  <h2 style="color:#0b3f25;">PDF gerado e salvo</h2>
+  <p>O arquivo definitivo já foi gerado e armazenado pelo sistema. Confira o documento abaixo e, se estiver correto, imprima ou salve uma cópia no seu computador.</p>
+  <p><strong>Arquivo:</strong> {{ nome_arquivo }} · <strong>Tamanho:</strong> {{ tamanho_kb }} KB · <strong>Destinatário:</strong> {{ email_destino }}</p>
+  <div style="height:72vh;border:1px solid #ccc;margin:16px 0;">
+    <iframe src="{{ url_pdf }}" title="PDF pronto para impressão" style="width:100%;height:100%;border:0;"></iframe>
+  </div>
+  <p><a href="{{ url_pdf }}" target="_blank" rel="noopener" style="color:#315c35;font-weight:bold;">Abrir PDF em outra aba para imprimir ou salvar</a></p>
+  <form method="post" action="{% url 'liberar_envio_pdf_email' consulta_id token %}">
+    {% csrf_token %}
+    <label style="display:flex;gap:10px;align-items:flex-start;margin:18px 0;">
+      <input type="checkbox" name="confirmo_salvamento" value="sim" required style="margin-top:4px;">
+      <span>Confirmo que conferi o PDF e já imprimi ou salvei a cópia no meu computador.</span>
+    </label>
+    <button type="submit" style="background:#315c35;color:#fff;border:0;border-radius:7px;padding:12px 18px;font-weight:bold;cursor:pointer;">Continuar para o envio por e-mail</button>
+    <a href="{% url 'detalhe_consulta' consulta_id %}" style="margin-left:12px;color:#315c35;">Cancelar</a>
+  </form>
+</div>
+{% endblock %}
