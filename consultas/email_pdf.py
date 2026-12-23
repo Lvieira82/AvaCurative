@@ -154,7 +154,6 @@ def _rodape(estilos):
     tabela.setStyle(TableStyle([
         ("SPAN", (0, 0), (0, 1)),
         ("SPAN", (2, 0), (2, 1)),
-    tabela.setStyle(TableStyle([
         ("VALIGN", (0, 0), (-1, -1), "BOTTOM"),
         ("ALIGN", (0, 0), (-1, -1), "CENTER"),
         ("LEFTPADDING", (0, 0), (-1, -1), 1 * mm),
