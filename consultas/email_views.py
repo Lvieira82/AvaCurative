@@ -46,12 +46,12 @@ def confirmar_envio_pdf(request, tipo, id):
         else:
             try:
                 if tipo == "consulta":
-                    conteudo = gerar_pdf_consulta(objeto, fotos)
+                    conteudo = gerar_pdf_consulta(objeto, fotos, request)
                     nome_arquivo = f"evolucao_consulta_{objeto.id}.pdf"
                     assunto = "Evolução de enfermagem - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo o PDF da sua evolução de enfermagem.\n\nAva Curativos"
                 else:
-                    conteudo = gerar_pdf_prescricao(objeto)
+                    conteudo = gerar_pdf_prescricao(objeto, request)
                     nome_arquivo = f"prescricao_{objeto.id}.pdf"
                     assunto = "Prescrição - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo sua prescrição.\n\nAva Curativos"
