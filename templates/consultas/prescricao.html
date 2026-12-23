@@ -62,7 +62,8 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <button type="button" class="btn-formatar" data-command="alignRight" title="Alinhar à direita" aria-label="Alinhar à direita" aria-pressed="false">☷</button>
  <button type="button" class="btn-formatar" data-command="alignJustify" title="Justificar" aria-label="Justificar" aria-pressed="false">▤</button>
  <span class="separador-acoes" aria-hidden="true"></span>
- <button type="button" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n{% if prescricao %}<a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
+ <button type="button" class="btn-print">🖨 Imprimir / Salvar PDF</button>
+ {% if prescricao %}<a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
 </div>
 <div class="folha">
  <div class="faixa-superior">
@@ -75,10 +76,10 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
  </div>
  <div class="linha"></div>
-  {{ form.texto }}
-  {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
-  <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da prescrição"></div>
-  <div class="texto-impressao" id="textoImpressao"></div>
+ {{ form.texto }}
+ {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
+ <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da prescrição"></div>
+ <div class="texto-impressao" id="textoImpressao">{{ pdf_prescricao_html|default:""|safe }}</div>
  <div class="rodape-final">
   <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
   <div class="assinatura-area">
@@ -93,135 +94,63 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 <script>
 (function () {
     "use strict";
-
     const form = document.getElementById("formPrescricao");
     const campo = document.getElementById("id_texto");
     const editor = document.getElementById("editorPrescricao");
     const impressao = document.getElementById("textoImpressao");
-
-    if (!form || !campo || !editor || !impressao) {
-        console.error("Editor de prescrição: elementos obrigatórios não encontrados.");
-        return;
-    }
-
-    // O textarea gerado pelo Django é o campo efetivamente enviado no POST.
-    // Ele fica fora da tela, mas permanece habilitado e com name="texto".
+    if (!form || !campo || !editor || !impressao) return;
     campo.removeAttribute("required");
-
     const tagsPermitidas = new Set(["B", "STRONG", "I", "EM", "BR", "DIV", "P"]);
-
     function sanitizarHTML(html) {
         const documento = new DOMParser().parseFromString(html || "", "text/html");
-
         function limpar(no) {
             Array.from(no.childNodes).forEach((filho) => {
-                if (filho.nodeType === Node.COMMENT_NODE) {
-                    filho.remove();
-                    return;
-                }
-
+                if (filho.nodeType === Node.COMMENT_NODE) { filho.remove(); return; }
                 if (filho.nodeType !== Node.ELEMENT_NODE) return;
-
-                if (!tagsPermitidas.has(filho.tagName)) {
-                    filho.replaceWith(document.createTextNode(filho.textContent || ""));
-                    return;
-                }
-
+                if (!tagsPermitidas.has(filho.tagName)) { filho.replaceWith(document.createTextNode(filho.textContent || "")); return; }
                 const alinhamento = (filho.style && filho.style.textAlign) || "";
-                Array.from(filho.attributes).forEach((atributo) => {
-                    filho.removeAttribute(atributo.name);
-                });
-
-                if (["left", "center", "right", "justify"].includes(alinhamento)) {
-                    filho.style.textAlign = alinhamento;
-                }
-
+                Array.from(filho.attributes).forEach((atributo) => filho.removeAttribute(atributo.name));
+                if (["left", "center", "right", "justify"].includes(alinhamento)) filho.style.textAlign = alinhamento;
                 limpar(filho);
             });
         }
-
         limpar(documento.body);
         return documento.body.innerHTML;
     }
-
     function carregarEditor() {
         const salvo = campo.value || "";
-        if (!salvo) {
-            editor.innerHTML = "";
-        } else if (/<\/?(div|p|br|strong|b|em|i)(\s|>)/i.test(salvo)) {
-            editor.innerHTML = sanitizarHTML(salvo);
-        } else {
-            // Compatibilidade com prescrições antigas armazenadas como texto puro.
-            editor.textContent = salvo;
-        }
+        if (!salvo) editor.innerHTML = "";
+        else if (/<\/?(div|p|br|strong|b|em|i)(\s|>)/i.test(salvo)) editor.innerHTML = sanitizarHTML(salvo);
+        else editor.textContent = salvo;
     }
-
     function sincronizar() {
         const htmlSeguro = sanitizarHTML(editor.innerHTML);
         campo.value = htmlSeguro;
         impressao.innerHTML = htmlSeguro;
         return htmlSeguro;
     }
-
-    function temConteudo() {
-        const texto = editor.textContent || "";
-        return texto.replace(/\u00a0/g, " ").trim().length > 0;
-    }
-
-    // Inicializa o editor com o valor do ModelForm, inclusive quando o POST
-    // retorna com erros de validação: o texto digitado não desaparece.
-    carregarEditor();
-    sincronizar();
-
+    function temConteudo() { return (editor.textContent || "").replace(/\u00a0/g, " ").trim().length > 0; }
+    carregarEditor(); sincronizar();
     editor.addEventListener("input", sincronizar);
     editor.addEventListener("keyup", sincronizar);
     editor.addEventListener("blur", sincronizar);
-
     form.addEventListener("submit", function (evento) {
         sincronizar();
-
-        if (!temConteudo()) {
-            evento.preventDefault();
-            alert("Digite o texto da prescrição antes de salvar.");
-            editor.focus();
-        }
+        if (!temConteudo()) { evento.preventDefault(); alert("Digite o texto da prescrição antes de salvar."); editor.focus(); }
     });
-
-    // Garante o valor correto mesmo se outro código construir FormData.
-    form.addEventListener("formdata", function (evento) {
-        evento.formData.set("texto", sincronizar());
-    });
-
-    const comandos = {
-        alignLeft: "justifyLeft",
-        alignCenter: "justifyCenter",
-        alignRight: "justifyRight",
-        alignJustify: "justifyFull"
-    };
-
+    form.addEventListener("formdata", function (evento) { evento.formData.set("texto", sincronizar()); });
+    const comandos = {alignLeft:"justifyLeft",alignCenter:"justifyCenter",alignRight:"justifyRight",alignJustify:"justifyFull"};
     document.querySelectorAll(".btn-formatar").forEach((botao) => {
         botao.addEventListener("mousedown", (evento) => evento.preventDefault());
         botao.addEventListener("click", () => {
-            const comando = botao.dataset.command;
-            editor.focus();
-
-            if (comando === "bold" || comando === "italic" || comando === "undo") {
-                document.execCommand(comando, false, null);
-            } else if (comandos[comando]) {
-                document.execCommand("formatBlock", false, "div");
-                document.execCommand(comandos[comando], false, null);
-            }
-
+            const comando = botao.dataset.command; editor.focus();
+            if (comando === "bold" || comando === "italic" || comando === "undo") document.execCommand(comando, false, null);
+            else if (comandos[comando]) { document.execCommand("formatBlock", false, "div"); document.execCommand(comandos[comando], false, null); }
             sincronizar();
         });
     });
-
-    // A impressão sempre usa o mesmo conteúdo sincronizado do editor.
     window.addEventListener("beforeprint", sincronizar);
-    document.querySelector(".btn-print").addEventListener("click", function () {
-        sincronizar();
-        window.print();
-    });
+    document.querySelector(".btn-print").addEventListener("click", function () { sincronizar(); window.print(); });
 })();
 </script>
 </body>
