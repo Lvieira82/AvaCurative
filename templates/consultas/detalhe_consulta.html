@@ -225,6 +225,10 @@ Consulta
     </a>
     {% endif %}
 
+    <a href="{% url 'historico_consultas' paciente.id %}" class="btn btn-voltar-consultas">
+        ← Voltar à lista de consultas
+    </a>
+
 </div>
 
 {% endblock %}
