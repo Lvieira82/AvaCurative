@@ -172,51 +172,13 @@ Consulta
     </section>
 
 
-    {% if consulta.fotos.all %}
-
-    <form
-        method="get"
-        action="{% url 'imprimir_consulta' consulta.id %}"
-        target="_blank"
-        class="form-impressao"
-    >
-
-        <h3>Selecionar fotos para o PDF</h3>
-        <small>Escolha até 6 fotos para sair junto com a evolução.</small>
-
-        <div class="fotos-selecao-pdf">
-
-            {% for foto in consulta.fotos.all %}
-                <label class="foto-check-card">
-                    <input
-                        type="checkbox"
-                        name="fotos"
-                        value="{{ foto.id }}"
-                        checked
-                    >
-
-                    <img src="{{ foto.imagem.url }}" alt="Foto da consulta">
-                </label>
-            {% endfor %}
-
+    {% if consulta.pdf_arquivo %}
+        <div class="acoes-documento">
+            <a href="{% url 'imprimir_consulta' consulta.id %}" class="btn btn-imprimir" target="_blank" rel="noopener">🖨 Imprimir PDF salvo</a>
+            <a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}" class="btn btn-imprimir">✉ Enviar por e-mail</a>
         </div>
-
-        <button type="submit" class="btn btn-imprimir">
-            🖨 Imprimir / PDF
-        </button>
-
-    </form>
-
     {% else %}
-
-    <a
-        href="{% url 'imprimir_consulta' consulta.id %}"
-        class="btn btn-imprimir"
-        target="_blank"
-    >
-        🖨 Imprimir / PDF
-    </a>
-
+        <p>O PDF definitivo ainda não está disponível. Edite e salve a consulta para gerar o arquivo.</p>
     {% endif %}
 
     {% if pode_editar %}
