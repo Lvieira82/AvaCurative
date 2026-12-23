@@ -278,11 +278,13 @@ def gerar_pdf_consulta(consulta, fotos):
             (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
         )
 
+    titulo_topo = Paragraph(
+        "EVOLUÇÃO DE ENFERMAGEM<br/><font size='8' color='#4f6842'>"
+        "ESTOMATERAPEUTA</font>",
+        estilos["titulo"],
+    )
     topo = Table([[
-        [
-            Paragraph("EVOLUÇÃO DE ENFERMAGEM", estilos["titulo"]),
-            Paragraph("ESTOMATERAPEUTA", estilos["subtitulo"]),
-        ],
+        titulo_topo,
         Paragraph(f"DATA: {consulta.criada_em:%d/%m/%Y}", estilos["data"]),
     ]], colWidths=[116 * mm, 54 * mm])
     topo.setStyle(TableStyle([
