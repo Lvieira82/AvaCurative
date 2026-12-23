@@ -39,14 +39,17 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .linha-assinatura{width:185px;border-top:1px solid #555;margin:0 auto 3px;}
 .dados-profissional{font-size:8px;line-height:1.12;margin:0;color:#315c35;}
 .folha-base{width:95px;height:auto;flex:0 0 95px;align-self:flex-end;}
-.btn-voltar-tela{position:fixed;top:18px;left:20px;background:#58784a;color:white;padding:12px 18px;border-radius:8px;font-weight:bold;text-decoration:none;z-index:9999;}.logo-link{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;}.btn-print{position:fixed;top:18px;right:20px;background:#315c35;color:white;padding:12px 18px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;z-index:9999;}
+.btn-voltar-tela{position:fixed;top:18px;left:20px;background:#58784a;color:white;padding:12px 18px;border-radius:8px;font-weight:bold;text-decoration:none;z-index:9999;}.logo-link{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;}.acoes-documento{position:fixed;top:18px;right:20px;display:flex;gap:8px;z-index:9999;}.btn-print{background:#315c35;color:white;padding:12px 18px;border-radius:8px;border:none;font-weight:bold;cursor:pointer;text-decoration:none;font-size:13px;}
 @media print{
-  .btn-print,.btn-voltar-tela{display:none !important;}
+  .fotos{display:flex;flex-wrap:wrap;gap:6px;}
+  .fotos img{width:calc((100% - 12px)/3);flex:0 0 calc((100% - 12px)/3);}
+  .acoes-documento,.btn-voltar-tela{display:none !important;}
  body{margin:0;}
  .folha{max-width:none;min-height: calc(297mm - 16mm - 6mm);display:flex;flex-direction:column;}
  .rodape-final{margin-top:auto;min-height:35mm;}
 }
 @media screen and (max-width:600px){
+ .acoes-documento{position:static;justify-content:center;flex-wrap:wrap;margin:10px 8px;}
  .folha{padding-left:5mm;padding-right:5mm;}
  .faixa-superior{padding:6px 10px;}
  .faixa-contato{width:auto;padding-right:0;font-size:9px;}
@@ -61,7 +64,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </head>
 <body>
 <a href="{% url 'detalhe_consulta' consulta.id %}" class="btn-voltar-tela">← Voltar</a>
-<button onclick="window.print()" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n<a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print" style="right:220px;text-decoration:none;">✉ Enviar por e-mail</a>
+<div class="acoes-documento">
+ <a href="{% url 'baixar_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print">⬇ Baixar PDF</a>
+ <button onclick="window.print()" class="btn-print">🖨 Imprimir</button>
+ <a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print">✉ Enviar por e-mail</a>
+</div>
 <div class="folha">
  <div class="faixa-superior">
   <a href="{% url 'home' %}" class="faixa-logo logo-link"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>

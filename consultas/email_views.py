@@ -1,6 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.mail import EmailMessage
+from django.http import HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from .models import Consulta, Prescricao
@@ -46,12 +47,12 @@ def confirmar_envio_pdf(request, tipo, id):
         else:
             try:
                 if tipo == "consulta":
-                    conteudo = gerar_pdf_consulta(objeto, fotos)
+                    conteudo = gerar_pdf_consulta(objeto, fotos, request)
                     nome_arquivo = f"evolucao_consulta_{objeto.id}.pdf"
                     assunto = "Evolução de enfermagem - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo o PDF da sua evolução de enfermagem.\n\nAva Curativos"
                 else:
-                    conteudo = gerar_pdf_prescricao(objeto)
+                    conteudo = gerar_pdf_prescricao(objeto, request)
                     nome_arquivo = f"prescricao_{objeto.id}.pdf"
                     assunto = "Prescrição - Ava Curativos"
                     mensagem = f"Olá, {paciente.nome}.\n\nSegue em anexo sua prescrição.\n\nAva Curativos"
@@ -82,3 +83,48 @@ def confirmar_envio_pdf(request, tipo, id):
         "consulta_id": objeto.consulta_id if tipo == "prescricao" else objeto.id,
         "fotos_ids": fotos_ids,
     })
+
+
+
+@login_required
+def baixar_pdf(request, tipo, id):
+    """Baixa o mesmo PDF produzido para o anexo enviado por e-mail."""
+    if tipo == "consulta":
+        objeto = get_object_or_404(
+            Consulta.objects.select_related("paciente"),
+            id=id,
+        )
+        paciente = objeto.paciente
+        fotos_ids = request.GET.getlist("fotos")
+        fotos = (
+            objeto.fotos.filter(id__in=fotos_ids)[:6]
+            if fotos_ids else objeto.fotos.none()
+        )
+        conteudo = gerar_pdf_consulta(objeto, fotos, request)
+        nome_arquivo = f"evolucao_consulta_{objeto.id}.pdf"
+
+    elif tipo == "prescricao":
+        objeto = get_object_or_404(
+            Prescricao.objects.select_related("paciente", "consulta__paciente"),
+            id=id,
+        )
+        paciente = objeto.paciente or (
+            objeto.consulta.paciente if objeto.consulta_id else None
+        )
+        if not paciente:
+            messages.error(request, "Não foi possível identificar o paciente desta prescrição.")
+            return redirect("home")
+        conteudo = gerar_pdf_prescricao(objeto, request)
+        nome_arquivo = f"prescricao_{objeto.id}.pdf"
+
+    else:
+        messages.error(request, "Tipo de documento inválido.")
+        return redirect("home")
+
+    if not paciente:
+        messages.error(request, "Não foi possível identificar o paciente deste documento.")
+        return redirect("home")
+
+    resposta = HttpResponse(conteudo, content_type="application/pdf")
+    resposta["Content-Disposition"] = f'attachment; filename="{nome_arquivo}"'
+    return resposta

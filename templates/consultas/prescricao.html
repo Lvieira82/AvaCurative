@@ -62,7 +62,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
  <button type="button" class="btn-formatar" data-command="alignRight" title="Alinhar à direita" aria-label="Alinhar à direita" aria-pressed="false">☷</button>
  <button type="button" class="btn-formatar" data-command="alignJustify" title="Justificar" aria-label="Justificar" aria-pressed="false">▤</button>
  <span class="separador-acoes" aria-hidden="true"></span>
- <button type="button" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n{% if prescricao %}<a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
+ <button type="button" class="btn-print">🖨 Imprimir</button>\n{% if prescricao %}<a href="{% url 'baixar_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">⬇ Baixar PDF</a> <a href="{% url 'confirmar_envio_pdf' 'prescricao' prescricao.id %}" class="btn-print" style="text-decoration:none;">✉ Enviar por e-mail</a>{% else %}<span title="Salve a prescrição antes de enviar." style="font-size:12px;color:#765;">Salve a prescrição para habilitar o envio por e-mail.</span>{% endif %}
 </div>
 <div class="folha">
  <div class="faixa-superior">
@@ -78,7 +78,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   {{ form.texto }}
   {% if form.texto.errors %}<div role="alert" style="color:#a11;font-weight:bold;margin:8px 0;">{% for error in form.texto.errors %}<p>{{ error }}</p>{% endfor %}</div>{% endif %}
   <div id="editorPrescricao" class="editor-prescricao" contenteditable="true" role="textbox" aria-multiline="true" aria-label="Texto da prescrição"></div>
-  <div class="texto-impressao" id="textoImpressao"></div>
+  <div class="texto-impressao" id="textoImpressao">{% if pdf_mode %}{{ texto_prescricao_pdf|safe }}{% endif %}</div>
  <div class="rodape-final">
   <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
   <div class="assinatura-area">
