@@ -82,3 +82,48 @@ def confirmar_envio_pdf(request, tipo, id):
         "consulta_id": objeto.consulta_id if tipo == "prescricao" else objeto.id,
         "fotos_ids": fotos_ids,
     })
+
+
+@login_required
+def baixar_pdf(request, tipo, id):
+    """Entrega o PDF oficial gerado pelo mesmo ReportLab usado no e-mail."""
+    from django.http import HttpResponse
+
+    if tipo == "consulta":
+        objeto = get_object_or_404(
+            Consulta.objects.select_related("paciente").prefetch_related("fotos"),
+            id=id,
+        )
+        fotos_ids = request.GET.getlist("fotos")
+        fotos = (
+            objeto.fotos.filter(id__in=fotos_ids)[:6]
+            if fotos_ids else objeto.fotos.none()
+        )
+        paciente = objeto.paciente
+        conteudo = gerar_pdf_consulta(objeto, fotos)
+        nome_arquivo = f"evolucao_consulta_{objeto.id}.pdf"
+    elif tipo == "prescricao":
+        objeto = get_object_or_404(
+            Prescricao.objects.select_related("paciente", "consulta__paciente"),
+            id=id,
+        )
+        paciente = objeto.paciente or (
+            objeto.consulta.paciente if objeto.consulta else None
+        )
+        if not paciente:
+            messages.error(request, "Não foi possível identificar o paciente desta prescrição.")
+            return redirect("home")
+        conteudo = gerar_pdf_prescricao(objeto)
+        nome_arquivo = f"prescricao_{objeto.id}.pdf"
+    else:
+        messages.error(request, "Tipo de documento inválido.")
+        return redirect("home")
+
+    if not paciente:
+        messages.error(request, "Não foi possível identificar o paciente deste documento.")
+        return redirect("home")
+
+    resposta = HttpResponse(conteudo, content_type="application/pdf")
+    resposta["Content-Disposition"] = f'inline; filename="{nome_arquivo}"'
+    resposta["X-Content-Type-Options"] = "nosniff"
+    return resposta
