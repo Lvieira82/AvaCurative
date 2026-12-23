@@ -60,7 +60,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </style>
 </head>
 <body>
-<a href="{% url 'detalhe_consulta' consulta.id %}" class="btn-voltar-tela">← Voltar</a>
+<a href="{% url 'historico_consultas' paciente.id %}" class="btn-voltar-tela">← Voltar à lista de consultas</a>
 <button onclick="window.print()" class="btn-print">🖨 Imprimir / Salvar PDF</button>\n<a href="{% url 'confirmar_envio_pdf' 'consulta' consulta.id %}{% if fotos %}?{% for foto in fotos %}{% if not forloop.first %}&{% endif %}fotos={{ foto.id }}{% endfor %}{% endif %}" class="btn-print" style="right:220px;text-decoration:none;">✉ Enviar por e-mail</a>
 <div class="folha">
  <div class="faixa-superior">
