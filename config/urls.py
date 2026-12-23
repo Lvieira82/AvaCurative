@@ -8,7 +8,7 @@ from usuarios.views import login_view, logout_view, cadastro_usuario
 from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente, alterar_status_paciente, excluir_paciente
 from consultas.views import nova_consulta, editar_consulta, prescrever_consulta
 from consultas.prescricao_views import ver_prescricao
-from consultas.email_views import confirmar_envio_pdf, baixar_pdf
+from consultas.email_views import confirmar_envio_pdf, baixar_pdf, visualizar_pdf
 from gestao.views import painel_gestao
 from consultas.views import historico_consultas
 from consultas.views import (
@@ -78,6 +78,7 @@ urlpatterns = [
     path('consulta/<int:id>/imprimir/', imprimir_consulta, name='imprimir_consulta'),
     path('documento/<str:tipo>/<int:id>/enviar-email/', confirmar_envio_pdf, name='confirmar_envio_pdf'),
     path('documento/<str:tipo>/<int:id>/baixar-pdf/', baixar_pdf, name='baixar_pdf'),
+    path('documento/<str:tipo>/<int:id>/visualizar-pdf/', visualizar_pdf, name='visualizar_pdf'),
     path('consulta/<int:id>/prescrever/', prescrever_consulta, name='prescrever_consulta'),
     path('consulta/<int:id>/prescricao/ver/', ver_prescricao, name='ver_prescricao'),
     path('paciente/<int:id>/prescrever/', prescrever_paciente, name='prescrever_paciente'),
