@@ -1,0 +1,57 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+<meta charset="UTF-8">
+<title>Prescrição - {{ paciente.nome }}</title>
+<style>
+@page{size:A4;margin:8mm;}
+*{box-sizing:border-box;}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.folha{width:100%;max-width:190mm;min-height:270mm;margin:0 auto;position:relative;padding:0 12mm 8mm;display:flex;flex-direction:column;}
+.faixa-superior{background:#0b3f25;color:white;height:60px;margin:0 -8mm 12px;padding:8px 35px;display:flex;justify-content:space-between;align-items:center;}
+.faixa-logo{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:16px;color:white;text-decoration:none;}
+.faixa-logo img{height:42px;width:auto;}
+.faixa-contato{text-align:right;font-size:12px;line-height:1.35;font-weight:bold;padding-right:25px;}
+.folha-topo{width:220px;height:auto;display:block;margin:0 0 12px;}
+.info{margin-top:5px;}
+.info p{font-size:16px;margin:4px 0;}
+.label{color:#4f6842;font-weight:bold;}
+.linha{width:100%;border-top:2px solid #4f6842;margin:10px 0 12px;}
+.texto-prescricao{width:100%;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;white-space:normal;overflow-wrap:break-word;word-break:normal;text-align:left;font-weight:normal;font-style:normal;min-height:145mm;}
+.texto-prescricao p{margin:0 0 5px;}
+.texto-prescricao div{margin:0 0 3px;}
+.rodape-final{position:relative;margin-top:auto;min-height:32mm;display:flex;align-items:flex-end;justify-content:center;page-break-inside:avoid;break-inside:avoid;}
+.obs-legal{position:absolute;left:0;bottom:0;width:155px;font-size:7px;line-height:1.1;text-align:center;letter-spacing:.6px;}
+.assinatura-area{width:260px;text-align:center;z-index:2;}
+.assinatura-img{width:75px;height:auto;display:block;margin:0 auto -2px;}
+.linha-assinatura{width:220px;border-top:1px solid #555;margin:0 auto 4px;}
+.dados-profissional{font-size:9px;line-height:1.15;margin:0;color:#315c35;}
+.folha-base{position:absolute;right:5mm;bottom:0;width:170px;height:auto;}
+</style>
+</head>
+<body>
+<div class="folha">
+ <div class="faixa-superior">
+  <a href="#" class="faixa-logo"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>
+  <div class="faixa-contato">Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</div>
+ </div>
+ <img src="{% static 'img/folha_topo.png' %}" class="folha-topo" alt="">
+ <div class="info">
+  <p><span class="label">DATA:</span> {{ data_emissao|date:"d/m/Y" }}</p>
+  <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
+ </div>
+ <div class="linha"></div>
+ <div class="texto-prescricao">{{ prescricao.texto|safe }}</div>
+ <div class="rodape-final">
+  <div class="obs-legal">ART. 88. TODO PACIENTE OU SEU REPRESENTANTE LEGAL TEM O DIREITO DE SOLICITAR E RECEBER CÓPIA DO RESPECTIVO PRONTUÁRIO.</div>
+  <div class="assinatura-area">
+   <img src="{% static 'img/assinatura.png' %}" class="assinatura-img" alt="Assinatura">
+   <div class="linha-assinatura"></div>
+   <p class="dados-profissional">Enfa. Anna Vitória Alves<br>Estomaterapeuta - COREN-BA: 778832ENF<br>Feira de Santana-BA<br>Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</p>
+  </div>
+  <img src="{% static 'img/folha_base.png' %}" class="folha-base" alt="">
+ </div>
+</div>
+</body>
+</html>
