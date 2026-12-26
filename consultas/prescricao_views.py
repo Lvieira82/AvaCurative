@@ -93,34 +93,16 @@ def enviar_prescricao_email(request, id):
         return redirect("ver_prescricao", id=prescricao.consulta_id)
 
     try:
-        from urllib.parse import urlparse
+        import base64
         import mimetypes
-        from django.core.files.storage import default_storage
+        import logging
+        from time import perf_counter
         from django.contrib.staticfiles import finders
+        from django.templatetags.static import static
         from weasyprint import HTML
 
-        imagem_vazia = b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
-
-        def buscar_recurso_pdf(url):
-            caminho = urlparse(url).path
-
-            if caminho.startswith(settings.STATIC_URL):
-                relativo = caminho[len(settings.STATIC_URL):].lstrip("/")
-                arquivo = finders.find(relativo)
-                if arquivo:
-                    tipo = mimetypes.guess_type(arquivo)[0] or "application/octet-stream"
-                    return {"file_obj": open(arquivo, "rb"), "mime_type": tipo}
-
-            if caminho.startswith(settings.MEDIA_URL):
-                relativo = caminho[len(settings.MEDIA_URL):].lstrip("/")
-                try:
-                    arquivo = default_storage.open(relativo, "rb")
-                    tipo = mimetypes.guess_type(relativo)[0] or "application/octet-stream"
-                    return {"file_obj": arquivo, "mime_type": tipo}
-                except (FileNotFoundError, OSError):
-                    pass
-
-            return {"string": imagem_vazia, "mime_type": "image/svg+xml"}
+        logger = logging.getLogger(__name__)
+        inicio_pdf = perf_counter()
 
         html = render_to_string(
             "consultas/imprimir_prescricao_email.html",
@@ -131,11 +113,25 @@ def enviar_prescricao_email(request, id):
             },
             request=request,
         )
-        pdf = HTML(
-            string=html,
-            base_url=request.build_absolute_uri("/"),
-            url_fetcher=buscar_recurso_pdf,
-        ).write_pdf()
+
+        # Incorpora os três recursos estáticos no HTML antes da renderização.
+        # Assim, o WeasyPrint não precisa fazer buscas adicionais no storage.
+        for caminho in (
+            "img/logo_ava.png",
+            "img/assinatura.png",
+            "img/folha_base.png",
+        ):
+            url = static(caminho)
+            arquivo = finders.find(caminho)
+            if arquivo:
+                with open(arquivo, "rb") as imagem:
+                    conteudo = base64.b64encode(imagem.read()).decode("ascii")
+                mime = mimetypes.guess_type(caminho)[0] or "application/octet-stream"
+                data_uri = f"data:{mime};base64,{conteudo}"
+                html = html.replace(url, data_uri)
+
+        pdf = HTML(string=html).write_pdf()
+        tempo_pdf = perf_counter() - inicio_pdf
 
         mensagem = EmailMessage(
             subject=f"Prescrição - {paciente.nome}",
@@ -147,7 +143,18 @@ def enviar_prescricao_email(request, id):
             to=[destinatario],
         )
         mensagem.attach(f"prescricao_{prescricao.id}.pdf", pdf, "application/pdf")
+
+        inicio_email = perf_counter()
         mensagem.send(fail_silently=False)
+        tempo_email = perf_counter() - inicio_email
+
+        logger.info(
+            "Prescrição %s enviada. PDF: %.2fs | SMTP: %.2fs | tamanho: %s bytes",
+            prescricao.id,
+            tempo_pdf,
+            tempo_email,
+            len(pdf),
+        )
 
     except Exception as erro:
         import logging
