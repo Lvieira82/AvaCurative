@@ -13,11 +13,11 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .faixa-logo{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:16px;color:white;text-decoration:none;}
 .faixa-logo img{height:42px;width:auto;}
 .faixa-contato{text-align:right;font-size:12px;line-height:1.35;font-weight:bold;padding-right:25px;}
-.folha-topo{width:220px;height:auto;display:block;margin:0 0 12px;}
-.info{margin-top:5px;}
+
+.info{margin-top:0;}
 .info p{font-size:16px;margin:4px 0;}
 .label{color:#4f6842;font-weight:bold;}
-.linha{width:100%;border-top:2px solid #4f6842;margin:10px 0 12px;}
+.linha{width:100%;border-top:2px solid #4f6842;margin:7px 0 8px;}
 .texto-prescricao{width:100%;font-size:15px;line-height:1.55;font-family:Arial,Helvetica,sans-serif;white-space:normal;overflow-wrap:break-word;word-break:normal;text-align:left;font-weight:normal;font-style:normal;min-height:145mm;}
 .texto-prescricao p{margin:0 0 5px;}
 .texto-prescricao div{margin:0 0 3px;}
@@ -36,7 +36,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   <a href="#" class="faixa-logo"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>
   <div class="faixa-contato">Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</div>
  </div>
- <img src="{% static 'img/folha_topo.png' %}" class="folha-topo" alt="">
+ 
  <div class="info">
   <p><span class="label">DATA:</span> {{ data_emissao|date:"d/m/Y" }}</p>
   <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
