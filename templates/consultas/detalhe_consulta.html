@@ -173,51 +173,55 @@ Consulta
 
 
     {% if consulta.fotos.all %}
-
     <form
         method="get"
         action="{% url 'imprimir_consulta' consulta.id %}"
         target="_blank"
         class="form-impressao"
     >
-
         <h3>Selecionar fotos para o PDF</h3>
-        <small>Escolha até 6 fotos para sair junto com a evolução.</small>
-
+        <small>Escolha até 6 fotos para incluir no documento.</small>
         <div class="fotos-selecao-pdf">
-
             {% for foto in consulta.fotos.all %}
                 <label class="foto-check-card">
-                    <input
-                        type="checkbox"
-                        name="fotos"
-                        value="{{ foto.id }}"
-                        checked
-                    >
-
+                    <input type="checkbox" name="fotos" value="{{ foto.id }}" checked>
                     <img src="{{ foto.imagem.url }}" alt="Foto da consulta">
                 </label>
             {% endfor %}
-
         </div>
-
-        <button type="submit" class="btn btn-imprimir">
-            🖨 Imprimir / PDF
-        </button>
-
+        <button type="submit" class="btn btn-imprimir">🖨 Imprimir / Salvar PDF</button>
     </form>
-
     {% else %}
-
-    <a
-        href="{% url 'imprimir_consulta' consulta.id %}"
-        class="btn btn-imprimir"
-        target="_blank"
-    >
-        🖨 Imprimir / PDF
+    <a href="{% url 'imprimir_consulta' consulta.id %}" class="btn btn-imprimir" target="_blank">
+        🖨 Imprimir / Salvar PDF
     </a>
-
     {% endif %}
+
+    <form method="post" action="{% url 'enviar_consulta_email' consulta.id %}" class="form-impressao">
+        {% csrf_token %}
+        <h3>Enviar evolução por e-mail</h3>
+        <label for="email_destino_consulta">E-mail do destinatário</label>
+        <input
+            type="email"
+            id="email_destino_consulta"
+            name="email_destino"
+            value="{{ paciente.email|default:'' }}"
+            placeholder="nome@exemplo.com"
+            required
+        >
+        {% if consulta.fotos.all %}
+        <small>Selecione as mesmas fotos que deseja incluir no PDF enviado.</small>
+        <div class="fotos-selecao-pdf">
+            {% for foto in consulta.fotos.all %}
+                <label class="foto-check-card">
+                    <input type="checkbox" name="fotos" value="{{ foto.id }}" checked>
+                    <img src="{{ foto.imagem.url }}" alt="Foto da consulta">
+                </label>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <button type="submit" class="btn btn-imprimir">✉️ Enviar PDF por e-mail</button>
+    </form>
 
     {% if pode_editar %}
     <a href="{% url 'editar_consulta' consulta.id %}" class="btn btn-editar">
