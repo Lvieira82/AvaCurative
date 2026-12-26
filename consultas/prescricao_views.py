@@ -100,12 +100,12 @@ def enviar_prescricao_email(request, id):
         from weasyprint import HTML
 
         png_transparente = (
-            b"\\x89PNG\\r\\n\\x1a\\n\\x00\\x00\\x00\\rIHDR"
-            b"\\x00\\x00\\x00\\x01\\x00\\x00\\x00\\x01"
-            b"\\x08\\x06\\x00\\x00\\x00\\x1f\\x15\\xc4\\x89"
-            b"\\x00\\x00\\x00\\x0bIDAT\\x08\\xd7c\\xf8\\x0f"
-            b"\\x04\\x00\\x09\\xfb\\x03\\xfd\\xa7\\x89\\x81\\x81"
-            b"\\x00\\x00\\x00\\x00IEND\\xaeB\\x60\\x82"
+            b"\x89PNG\\r\n\x1a\n\x00\x00\x00\\rIHDR"
+            b"\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+            b"\x00\x00\x00\x0bIDAT\x08\xd7c\xf8\x0f"
+            b"\x04\x00\x09\xfb\x03\xfd\xa7\x89\x81\x81"
+            b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
         )
 
         def buscar_recurso_pdf(url):
@@ -147,8 +147,8 @@ def enviar_prescricao_email(request, id):
         mensagem = EmailMessage(
             subject=f"Prescrição - {paciente.nome}",
             body=(
-                f"Olá!\\n\\nSegue em anexo a prescrição emitida para "
-                f"{paciente.nome}.\\n\\nAva Curativos"
+                f"Olá!\n\nSegue em anexo a prescrição emitida para "
+                f"{paciente.nome}.\n\nAva Curativos"
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[destinatario],
