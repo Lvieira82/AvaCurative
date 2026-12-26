@@ -136,8 +136,8 @@ def enviar_prescricao_email(request, id):
         mensagem = EmailMessage(
             subject=f"Prescrição - {paciente.nome}",
             body=(
-                f"Olá!\\n\\nSegue em anexo a prescrição emitida para "
-                f"{paciente.nome}.\\n\\nAva Curativos"
+                f"Olá!\n\nSegue em anexo a prescrição emitida para "
+                f"{paciente.nome}.\n\nAva Curativos"
             ),
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[destinatario],
