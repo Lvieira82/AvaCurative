@@ -42,6 +42,24 @@ def painel_gestao(request):
     hoje = timezone.localdate()
 
     total_pacientes = Paciente.objects.filter(ativo=True).count()
+
+    # Distribuição etária dos pacientes ativos, calculada pela idade completa.
+    faixas_etarias_labels = ["0 a 19", "20 a 29", "30 a 39", "40 a 49", "50 a 59", "60+"]
+    faixas_etarias_valores = [0, 0, 0, 0, 0, 0]
+    for nascimento in Paciente.objects.filter(ativo=True).values_list("data_nascimento", flat=True):
+        idade = hoje.year - nascimento.year - ((hoje.month, hoje.day) < (nascimento.month, nascimento.day))
+        if idade <= 19:
+            faixas_etarias_valores[0] += 1
+        elif idade <= 29:
+            faixas_etarias_valores[1] += 1
+        elif idade <= 39:
+            faixas_etarias_valores[2] += 1
+        elif idade <= 49:
+            faixas_etarias_valores[3] += 1
+        elif idade <= 59:
+            faixas_etarias_valores[4] += 1
+        else:
+            faixas_etarias_valores[5] += 1
     total_consultas = Consulta.objects.count()
     total_prescricoes = Prescricao.objects.count()
 
@@ -142,6 +160,8 @@ def painel_gestao(request):
         "gestao/painel.html",
         {
             "total_pacientes": total_pacientes,
+            "faixas_etarias_labels": json.dumps(faixas_etarias_labels),
+            "faixas_etarias_valores": json.dumps(faixas_etarias_valores),
             "total_consultas": total_consultas,
             "total_prescricoes": total_prescricoes,
             "total_consultas_mes": total_consultas_mes,
