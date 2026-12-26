@@ -9,7 +9,8 @@ from .models import AgendaConsulta
 from .forms import ConsultaForm
 from datetime import time
 from django.http import JsonResponse
-from django.core.mail import send_mail
+from django.core.mail import send_mail, EmailMessage
+from django.template.loader import render_to_string
 from django.conf import settings
 from pacientes.models import Paciente
 from .models import AgendaConsulta
@@ -580,6 +581,80 @@ def imprimir_consulta(request, id):
             "fotos": fotos,
         }
     )
+
+@login_required
+def enviar_consulta_email(request, id):
+    if request.method != "POST":
+        return redirect("detalhe_consulta", id=id)
+
+    consulta = get_object_or_404(
+        Consulta.objects.select_related("paciente"),
+        id=id,
+    )
+    paciente = consulta.paciente
+    destinatario = (request.POST.get("email_destino") or "").strip()
+    fotos_ids = request.POST.getlist("fotos")
+
+    if not destinatario:
+        messages.error(request, "Informe o e-mail de destino.")
+        return redirect("detalhe_consulta", id=id)
+
+    if fotos_ids:
+        fotos = consulta.fotos.filter(id__in=fotos_ids)[:6]
+    else:
+        fotos = consulta.fotos.none()
+
+    hoje = timezone.localdate()
+    nascimento = paciente.data_nascimento
+    idade = hoje.year - nascimento.year - (
+        (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+    )
+
+    contexto = {
+        "consulta": consulta,
+        "paciente": paciente,
+        "idade": idade,
+        "fotos": fotos,
+    }
+
+    try:
+        from weasyprint import HTML
+
+        html = render_to_string(
+            "consultas/imprimir_consulta.html",
+            contexto,
+            request=request,
+        )
+        pdf = HTML(
+            string=html,
+            base_url=request.build_absolute_uri("/"),
+        ).write_pdf()
+
+        mensagem = EmailMessage(
+            subject=f"Evolução de enfermagem - {paciente.nome}",
+            body=(
+                f"Olá!\n\nSegue em anexo a evolução de enfermagem "
+                f"referente ao atendimento de {paciente.nome}.\n\n"
+                "Ava Curativos"
+            ),
+            from_email=settings.DEFAULT_FROM_EMAIL,
+            to=[destinatario],
+        )
+        nome_arquivo = f"evolucao_{consulta.id}.pdf"
+        mensagem.attach(nome_arquivo, pdf, "application/pdf")
+        mensagem.send(fail_silently=False)
+
+    except Exception as erro:
+        messages.error(
+            request,
+            "Não foi possível enviar o PDF. Verifique a configuração de e-mail "
+            f"e a geração do documento. ({type(erro).__name__})"
+        )
+        return redirect("detalhe_consulta", id=id)
+
+    messages.success(request, f"PDF da consulta enviado para {destinatario}.")
+    return redirect("detalhe_consulta", id=id)
+
 
 @login_required
 def prescrever_consulta(request, id):
