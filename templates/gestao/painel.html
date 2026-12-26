@@ -101,17 +101,6 @@
             <p class="indicador-clinico-nota">Percentuais calculados sobre pacientes únicos com cada tipo de lesão. Um paciente pode ter mais de um tipo.</p>
         </article>
 
-        <article class="indicador-clinico-card indicador-faixa-etaria">
-            <div class="indicador-clinico-cabecalho">
-                <div class="icone-faixa-etaria" aria-hidden="true">👥</div>
-                <div>
-                    <h2>Faixa etária dos pacientes</h2>
-                    <p>Distribuição por idade dos pacientes ativos</p>
-                </div>
-            </div>
-            <div id="listaFaixasEtarias" class="lista-faixas-etarias"></div>
-        </article>
-
         <article class="indicador-clinico-card">
             <div class="indicador-clinico-cabecalho">
                 <svg class="icone-diabetes" viewBox="0 0 82 72" role="img" aria-label="Gota de sangue e medidor de glicose">
@@ -156,6 +145,16 @@
         <div class="grafico-card">
             <h2>🏷️ Origem dos pacientes</h2>
             <canvas id="graficoOrigem"></canvas>
+        </div>
+        <div class="grafico-card grafico-faixa-etaria">
+            <h2>👥 Faixa etária dos pacientes</h2>
+            <p class="grafico-subtitulo-etario">Distribuição por idade dos pacientes ativos</p>
+            <div class="grafico-etario-conteudo">
+                <div class="grafico-etario-pizza">
+                    <canvas id="graficoFaixaEtaria" aria-label="Gráfico de pizza da distribuição etária dos pacientes"></canvas>
+                </div>
+                <div id="legendaFaixasEtarias" class="legenda-faixa-etaria"></div>
+            </div>
         </div>
     </div>
 
@@ -213,29 +212,51 @@ function percentual(valor, total) {
 }
 
 const totalFaixasEtarias = faixasEtariasValores.reduce((soma, valor) => soma + valor, 0);
-const listaFaixasEtarias = document.getElementById("listaFaixasEtarias");
-faixasEtariasLabels.forEach(function(faixa, indice) {
-    const quantidade = faixasEtariasValores[indice] || 0;
-    const percentualFaixa = totalFaixasEtarias ? (quantidade * 100 / totalFaixasEtarias) : 0;
-    const linha = document.createElement("div");
-    linha.className = "faixa-etaria-item";
-    const topo = document.createElement("div");
-    topo.className = "faixa-etaria-topo";
-    const nome = document.createElement("span");
-    nome.textContent = faixa + " anos";
-    const total = document.createElement("strong");
-    total.textContent = quantidade + " (" + percentual(quantidade, totalFaixasEtarias) + ")";
-    topo.append(nome, total);
-    const trilho = document.createElement("div");
-    trilho.className = "faixa-etaria-trilho";
-    const barra = document.createElement("span");
-    barra.style.width = percentualFaixa + "%";
-    trilho.appendChild(barra);
-    linha.append(topo, trilho);
-    listaFaixasEtarias.appendChild(linha);
-});
-if (!totalFaixasEtarias) {
-    listaFaixasEtarias.textContent = "Não há pacientes ativos cadastrados.";
+const coresFaixasEtarias = ["#2f9e55", "#2996d2", "#e3ad32", "#d94b45", "#9b59b6", "#7d8790"];
+const legendaFaixasEtarias = document.getElementById("legendaFaixasEtarias");
+
+if (totalFaixasEtarias > 0) {
+    new Chart(document.getElementById("graficoFaixaEtaria"), {
+        type: "pie",
+        data: {
+            labels: faixasEtariasLabels.map(faixa => faixa + " anos"),
+            datasets: [{
+                data: faixasEtariasValores,
+                backgroundColor: coresFaixasEtarias,
+                borderColor: "#fffdf8",
+                borderWidth: 2
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            const valor = context.raw || 0;
+                            return context.label + ": " + valor + " (" + percentual(valor, totalFaixasEtarias) + ")";
+                        }
+                    }
+                }
+            }
+        }
+    });
+
+    faixasEtariasLabels.forEach(function(faixa, indice) {
+        const linha = document.createElement("div");
+        linha.className = "legenda-faixa-etaria-item";
+        const cor = document.createElement("span");
+        cor.className = "legenda-faixa-etaria-cor";
+        cor.style.backgroundColor = coresFaixasEtarias[indice];
+        const texto = document.createElement("span");
+        texto.textContent = faixa + " anos — " + percentual(faixasEtariasValores[indice], totalFaixasEtarias) + " (" + faixasEtariasValores[indice] + ")";
+        linha.append(cor, texto);
+        legendaFaixasEtarias.appendChild(linha);
+    });
+} else {
+    legendaFaixasEtarias.textContent = "Não há pacientes ativos cadastrados.";
 }
 
 const totalLesoesGrafico = lesoesValores.reduce((soma, valor) => soma + valor, 0);
