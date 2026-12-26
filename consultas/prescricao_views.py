@@ -99,14 +99,7 @@ def enviar_prescricao_email(request, id):
         from django.contrib.staticfiles import finders
         from weasyprint import HTML
 
-        png_transparente = (
-            b"\x89PNG\\r\n\x1a\n\x00\x00\x00\\rIHDR"
-            b"\x00\x00\x00\x01\x00\x00\x00\x01"
-            b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
-            b"\x00\x00\x00\x0bIDAT\x08\xd7c\xf8\x0f"
-            b"\x04\x00\x09\xfb\x03\xfd\xa7\x89\x81\x81"
-            b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
-        )
+        imagem_vazia = b'<svg xmlns="http://www.w3.org/2000/svg" width="1" height="1"></svg>'
 
         def buscar_recurso_pdf(url):
             caminho = urlparse(url).path
@@ -127,7 +120,7 @@ def enviar_prescricao_email(request, id):
                 except (FileNotFoundError, OSError):
                     pass
 
-            return {"string": png_transparente, "mime_type": "image/png"}
+            return {"string": imagem_vazia, "mime_type": "image/svg+xml"}
 
         html = render_to_string(
             "consultas/imprimir_prescricao_email.html",
