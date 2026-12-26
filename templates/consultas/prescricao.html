@@ -13,7 +13,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 .faixa-logo{display:flex;align-items:center;gap:10px;font-weight:bold;font-size:16px;}
 .faixa-logo img{height:42px;width:auto;}
 .faixa-contato{text-align:right;font-size:12px;line-height:1.35;font-weight:bold;padding-right:25px;}
-.folha-topo{width:220px;height:auto;display:block;margin:0 0 12px;}
+
 .info{margin-top:5px;}
 .info p{font-size:16px;margin:4px 0;}
 .label{color:#4f6842;font-weight:bold;}
@@ -47,6 +47,17 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </style>
 </head>
 <body>
+{% if prescricao and prescricao.pk %}
+<form method="post" action="{% url 'enviar_prescricao_email' prescricao.id %}" class="form-email-prescricao">
+    {% csrf_token %}
+    <h3>Enviar prescrição por e-mail</h3>
+    <label for="email_destino_prescricao">Destinatário</label>
+    <input type="email" id="email_destino_prescricao" name="email_destino"
+           value="{{ paciente.email|default:'' }}" placeholder="nome@exemplo.com" required>
+    <button type="submit" class="btn-salvar">✉️ Enviar prescrição em PDF</button>
+</form>
+{% endif %}
+
 <form method="post" id="formPrescricao" class="form-prescricao" novalidate>
  {% csrf_token %}
  <div class="barra-acoes">
@@ -69,7 +80,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
   <a href="{% url 'home' %}" class="faixa-logo logo-link"><img src="{% static 'img/logo_ava.png' %}" alt="Logo"><span>Ava Curativos</span></a>
   <div class="faixa-contato">Contato: (75) 98141-9840<br>Instagram: @enfaannavitoria</div>
  </div>
- <img src="{% static 'img/folha_topo.png' %}" class="folha-topo" alt="">
+ 
  <div class="info">
   <p><span class="label">DATA:</span> {% now "d/m/Y" %}</p>
   <p><span class="label">PACIENTE:</span> {{ paciente.nome|upper }}</p>
@@ -91,22 +102,7 @@ body{margin:0;font-family:Arial,Helvetica,sans-serif;color:#111;background:white
 </div>
 </form>
 
-{% if prescricao and prescricao.pk %}
-<form method="post" action="{% url 'enviar_prescricao_email' prescricao.id %}" class="form-email-prescricao">
-    {% csrf_token %}
-    <h3>Enviar prescrição por e-mail</h3>
-    <label for="email_destino_prescricao">E-mail do destinatário</label>
-    <input
-        type="email"
-        id="email_destino_prescricao"
-        name="email_destino"
-        value="{{ paciente.email|default:'' }}"
-        placeholder="nome@exemplo.com"
-        required
-    >
-    <button type="submit" class="btn-salvar">✉️ Enviar prescrição em PDF</button>
-</form>
-{% endif %}
+
 
 <script>
 (function () {
