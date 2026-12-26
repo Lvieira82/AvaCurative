@@ -599,26 +599,66 @@ def enviar_consulta_email(request, id):
         messages.error(request, "Informe o e-mail de destino.")
         return redirect("detalhe_consulta", id=id)
 
-    if fotos_ids:
-        fotos = consulta.fotos.filter(id__in=fotos_ids)[:6]
-    else:
-        fotos = consulta.fotos.none()
-
-    hoje = timezone.localdate()
-    nascimento = paciente.data_nascimento
-    idade = hoje.year - nascimento.year - (
-        (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+    fotos = (
+        consulta.fotos.filter(id__in=fotos_ids)[:6]
+        if fotos_ids else consulta.fotos.none()
     )
+
+    nascimento = paciente.data_nascimento
+    hoje = timezone.localdate()
+    idade = None
+    if nascimento:
+        idade = hoje.year - nascimento.year - (
+            (hoje.month, hoje.day) < (nascimento.month, nascimento.day)
+        )
 
     contexto = {
         "consulta": consulta,
         "paciente": paciente,
-        "idade": idade,
+        "idade": idade if idade is not None else "Não informada",
         "fotos": fotos,
     }
 
     try:
+        from urllib.parse import urlparse
+        import mimetypes
+        from django.core.files.storage import default_storage
+        from django.contrib.staticfiles import finders
         from weasyprint import HTML
+
+        # Resolve imagens localmente. Não faz chamadas HTTP ao próprio site,
+        # evitando espera por sessão, redirecionamentos ou timeout do Gunicorn.
+        png_transparente = (
+            b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR"
+            b"\x00\x00\x00\x01\x00\x00\x00\x01"
+            b"\x08\x06\x00\x00\x00\x1f\x15\xc4\x89"
+            b"\x00\x00\x00\x0bIDAT\x08\xd7c\xf8\x0f"
+            b"\x04\x00\x09\xfb\x03\xfd\xa7\x89\x81\x81"
+            b"\x00\x00\x00\x00IEND\xaeB\x60\x82"
+        )
+
+        def buscar_recurso_pdf(url):
+            caminho = urlparse(url).path
+
+            if caminho.startswith(settings.STATIC_URL):
+                relativo = caminho[len(settings.STATIC_URL):].lstrip("/")
+                arquivo = finders.find(relativo)
+                if arquivo:
+                    tipo = mimetypes.guess_type(arquivo)[0] or "application/octet-stream"
+                    return {"file_obj": open(arquivo, "rb"), "mime_type": tipo}
+
+            if caminho.startswith(settings.MEDIA_URL):
+                relativo = caminho[len(settings.MEDIA_URL):].lstrip("/")
+                try:
+                    arquivo = default_storage.open(relativo, "rb")
+                    tipo = mimetypes.guess_type(relativo)[0] or "application/octet-stream"
+                    return {"file_obj": arquivo, "mime_type": tipo}
+                except (FileNotFoundError, OSError):
+                    pass
+
+            # Bloqueia URLs externas ou arquivos inexistentes para que uma
+            # imagem indisponível nunca paralise a geração do documento.
+            return {"string": png_transparente, "mime_type": "image/png"}
 
         html = render_to_string(
             "consultas/imprimir_consulta.html",
@@ -628,6 +668,7 @@ def enviar_consulta_email(request, id):
         pdf = HTML(
             string=html,
             base_url=request.build_absolute_uri("/"),
+            url_fetcher=buscar_recurso_pdf,
         ).write_pdf()
 
         mensagem = EmailMessage(
@@ -640,15 +681,19 @@ def enviar_consulta_email(request, id):
             from_email=settings.DEFAULT_FROM_EMAIL,
             to=[destinatario],
         )
-        nome_arquivo = f"evolucao_{consulta.id}.pdf"
-        mensagem.attach(nome_arquivo, pdf, "application/pdf")
+        mensagem.attach(f"evolucao_{consulta.id}.pdf", pdf, "application/pdf")
         mensagem.send(fail_silently=False)
 
     except Exception as erro:
+        # Registra detalhes no log do Render sem expor dados internos ao usuário.
+        import logging
+        logging.getLogger(__name__).exception(
+            "Falha ao gerar ou enviar PDF da consulta %s", consulta.id
+        )
         messages.error(
             request,
-            "Não foi possível enviar o PDF. Verifique a configuração de e-mail "
-            f"e a geração do documento. ({type(erro).__name__})"
+            "Não foi possível enviar o PDF. Verifique o endereço e tente novamente. "
+            f"({type(erro).__name__})"
         )
         return redirect("detalhe_consulta", id=id)
 
