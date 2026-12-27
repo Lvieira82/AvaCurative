@@ -49,6 +49,7 @@ def ver_prescricao(request, id):
 
         if form.is_valid():
             form.save()
+            messages.success(request, "Prescrição atualizada com sucesso.")
 
             return redirect(
                 "ver_prescricao",
