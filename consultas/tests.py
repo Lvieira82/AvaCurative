@@ -125,9 +125,19 @@ class PrescricaoFluxoTests(TestCase):
         )
 
         self.assertEqual(resposta.status_code, 302)
+        self.assertRedirects(
+            resposta,
+            reverse("ver_prescricao", args=[self.consulta.id]),
+        )
         prescricao = Prescricao.objects.get(consulta=self.consulta)
         self.assertEqual(prescricao.paciente, self.paciente)
         self.assertEqual(prescricao.texto, conteudo)
+
+        tela_prescricao = self.client.get(
+            reverse("ver_prescricao", args=[self.consulta.id])
+        )
+        self.assertEqual(tela_prescricao.status_code, 200)
+        self.assertContains(tela_prescricao, "Enviar prescrição por e-mail")
 
     def test_reabre_prescricao_com_conteudo_salvo(self):
         from consultas.models import Prescricao

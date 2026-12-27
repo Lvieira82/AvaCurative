@@ -726,7 +726,9 @@ def prescrever_consulta(request, id):
             prescricao.consulta = consulta
             prescricao.save()
             messages.success(request, "Prescrição salva com sucesso.")
-            return redirect("detalhe_consulta", id=consulta.id)
+            # Após salvar, retorna à prescrição já persistida para disponibilizar
+            # imediatamente as ações de imprimir e enviar por e-mail.
+            return redirect("ver_prescricao", id=consulta.id)
     else:
         form = PrescricaoForm(instance=prescricao)
 
