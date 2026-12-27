@@ -13,7 +13,7 @@ HORA_VESPERA = time(21, 0)
 HORA_DIA = time(9, 0)
 
 
-def montar_email(retorno, tipo):
+def montar_email(retorno, tipo, para_paciente=False):
     consulta = retorno.consulta
     paciente = consulta.paciente
     profissional = retorno.profissional
@@ -34,15 +34,29 @@ def montar_email(retorno, tipo):
         chamada = "A consulta de retorno está marcada para hoje."
 
     observacoes = (retorno.observacoes_email or "").strip()
-    texto = (
-        f"Olá, {nome_profissional}!\n\n"
-        f"{chamada}\n"
-        f"Paciente: {nome_paciente}\n"
-        f"Data: {data}\n"
-    )
-    if observacoes:
-        texto += f"\nOrientações para o atendimento:\n{observacoes}\n"
-    texto += "\nAVA Curativos - Cuidado humanizado e seguro!"
+    if para_paciente:
+        texto = (
+            f"Olá, {nome_paciente}!\n\n"
+            f"{chamada}\n"
+            f"Data: {data}\n"
+        )
+        if observacoes:
+            texto += f"\nOrientações para sua consulta:\n{observacoes}\n"
+        texto += "\nAVA Curativos - Cuidado humanizado e seguro!"
+        saudacao_html = f"Olá, {escape(nome_paciente)}!"
+        titulo_observacoes = "Orientações para sua consulta"
+    else:
+        texto = (
+            f"Olá, {nome_profissional}!\n\n"
+            f"{chamada}\n"
+            f"Paciente: {nome_paciente}\n"
+            f"Data: {data}\n"
+        )
+        if observacoes:
+            texto += f"\nOrientações para o atendimento:\n{observacoes}\n"
+        texto += "\nAVA Curativos - Cuidado humanizado e seguro!"
+        saudacao_html = f"Olá, {escape(nome_profissional)}!"
+        titulo_observacoes = "Orientações para o atendimento"
 
     html_observacoes = ""
     if observacoes:
@@ -52,26 +66,33 @@ def montar_email(retorno, tipo):
             if linha.strip()
         )
         html_observacoes = (
-            "<h3>Orientações para o atendimento</h3><ul>"
-            f"{itens}</ul>"
+            f"<h3>{titulo_observacoes}</h3><ul>{itens}</ul>"
+        )
+
+    if para_paciente:
+        detalhes_html = f"<p><strong>Data:</strong> {data}</p>"
+    else:
+        detalhes_html = (
+            f"<p><strong>Paciente:</strong> {escape(nome_paciente)}<br>"
+            f"<strong>Data:</strong> {data}</p>"
         )
 
     html = (
         "<div style='font-family:Arial,sans-serif;color:#24372c;line-height:1.6'>"
         "<h2 style='color:#16452f'>AVA Curativos</h2>"
-        f"<p>Olá, {escape(nome_profissional)}!</p>"
+        f"<p>{saudacao_html}</p>"
         f"<p>{chamada}</p>"
-        f"<p><strong>Paciente:</strong> {escape(nome_paciente)}<br>"
-        f"<strong>Data:</strong> {data}</p>"
+        f"{detalhes_html}"
         f"{html_observacoes}"
         "<p>AVA Curativos - Cuidado humanizado e seguro!</p></div>"
     )
 
+    destinatario = paciente.email if para_paciente else profissional.email
     mensagem = EmailMultiAlternatives(
         subject=assunto,
         body=texto,
         from_email=settings.DEFAULT_FROM_EMAIL,
-        to=[profissional.email],
+        to=[destinatario],
     )
     mensagem.attach_alternative(html, "text/html")
     return mensagem
@@ -154,25 +175,27 @@ class Command(BaseCommand):
                 )
                 continue
 
-            mensagem = montar_email(retorno, tipo)
+            mensagens = [montar_email(retorno, tipo)]
+            if retorno.consulta.paciente.email:
+                mensagens.append(montar_email(retorno, tipo, para_paciente=True))
+
             try:
-                # Conexão independente por mensagem: evita reutilizar sessão SMTP
-                # que o servidor remoto já tenha encerrado.
+                # Uma única conexão SMTP para os dois destinatários.
                 with get_connection(
                     fail_silently=False,
                     timeout=getattr(settings, "EMAIL_TIMEOUT", 30),
                 ) as conexao:
-                    mensagem.connection = conexao
-                    quantidade = mensagem.send(fail_silently=False)
+                    quantidade = conexao.send_messages(mensagens)
 
-                if quantidade == 1:
+                if quantidade == len(mensagens):
                     setattr(retorno, campo_envio, timezone.now())
                     retorno.save(update_fields=[campo_envio])
-                    enviados += 1
+                    enviados += quantidade
                 else:
-                    falhas += 1
+                    falhas += len(mensagens) - quantidade
                     self.stderr.write(
-                        f"SMTP não confirmou envio da consulta {retorno.consulta_id}."
+                        f"SMTP confirmou {quantidade} de {len(mensagens)} e-mails "
+                        f"da consulta {retorno.consulta_id}."
                     )
             except Exception as erro:
                 falhas += 1
