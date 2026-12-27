@@ -36,25 +36,25 @@ def montar_email(retorno, tipo, para_paciente=False):
     observacoes = (retorno.observacoes_email or "").strip()
     if para_paciente:
         texto = (
-            f"Olá, {nome_paciente}!\\n\\n"
-            f"{chamada}\\n"
-            f"Data: {data}\\n"
+            f"Olá, {nome_paciente}!\n\n"
+            f"{chamada}\n"
+            f"Data: {data}\n"
         )
         if observacoes:
-            texto += f"\\nOrientações para sua consulta:\\n{observacoes}\\n"
-        texto += "\\nAVA Curativos - Cuidado humanizado e seguro!"
+            texto += f"\nOrientações para sua consulta:\n{observacoes}\n"
+        texto += "\nAVA Curativos - Cuidado humanizado e seguro!"
         saudacao_html = f"Olá, {escape(nome_paciente)}!"
         titulo_observacoes = "Orientações para sua consulta"
     else:
         texto = (
-            f"Olá, {nome_profissional}!\\n\\n"
-            f"{chamada}\\n"
-            f"Paciente: {nome_paciente}\\n"
-            f"Data: {data}\\n"
+            f"Olá, {nome_profissional}!\n\n"
+            f"{chamada}\n"
+            f"Paciente: {nome_paciente}\n"
+            f"Data: {data}\n"
         )
         if observacoes:
-            texto += f"\\nOrientações para o atendimento:\\n{observacoes}\\n"
-        texto += "\\nAVA Curativos - Cuidado humanizado e seguro!"
+            texto += f"\nOrientações para o atendimento:\n{observacoes}\n"
+        texto += "\nAVA Curativos - Cuidado humanizado e seguro!"
         saudacao_html = f"Olá, {escape(nome_profissional)}!"
         titulo_observacoes = "Orientações para o atendimento"
 
