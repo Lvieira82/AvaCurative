@@ -53,15 +53,22 @@ class LembretesRetornoTests(TestCase):
 
     def test_envia_as_21h_da_vespera(self):
         self.executar("2026-12-10T21:00:00-03:00")
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(mail.outbox[0].to, ["profissional@example.com"])
+        self.assertEqual(mail.outbox[1].to, ["paciente@example.com"])
         self.assertIn("amanhã", mail.outbox[0].subject)
+        self.assertIn("Olá, Paciente Teste!", mail.outbox[1].body)
+        self.assertIn("Orientações para sua consulta", mail.outbox[1].body)
         self.retorno.refresh_from_db()
         self.assertIsNotNone(self.retorno.email_vespera_enviado_em)
 
     def test_envia_as_09h_do_dia_da_consulta(self):
         self.executar("2026-12-11T09:00:00-03:00")
-        self.assertEqual(len(mail.outbox), 1)
+        self.assertEqual(len(mail.outbox), 2)
+        self.assertEqual(mail.outbox[0].to, ["profissional@example.com"])
+        self.assertEqual(mail.outbox[1].to, ["paciente@example.com"])
         self.assertIn("hoje", mail.outbox[0].subject)
+        self.assertIn("Olá, Paciente Teste!", mail.outbox[1].body)
         self.retorno.refresh_from_db()
         self.assertIsNotNone(self.retorno.email_dia_enviado_em)
 
