@@ -38,7 +38,7 @@ def permitir_pdf_nome_legado_nulo(apps, schema_editor):
 class Migration(migrations.Migration):
 
     dependencies = [
-        ("consultas", "0009_autosave"),
+        ("consultas", "0018_remove_aviso_informativo_48h"),
     ]
 
     operations = [
