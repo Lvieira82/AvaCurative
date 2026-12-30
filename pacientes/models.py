@@ -8,6 +8,9 @@ class Paciente(models.Model):
         ('SITE', 'Site'),
         ('AMIGOS', 'Amigos'),
         ('OUTROS', 'Outros'),
+        ('UBS', 'UBS'),
+        ('PS', 'PS'),
+        ('PROGRAMA_MELHOR_EM_CASA', 'Programa Melhor em Casa'),
         ('PACIENTES_ANTERIORES', 'Pacientes anteriores'),
     ]
 
@@ -15,7 +18,7 @@ class Paciente(models.Model):
     endereco = models.CharField(max_length=255)
     telefone = models.CharField(max_length=20)
     data_nascimento = models.DateField()
-    origem = models.CharField(max_length=20, choices=ORIGEM_CHOICES)
+    origem = models.CharField(max_length=30, choices=ORIGEM_CHOICES)
     email = models.EmailField(blank=True, null=True)
     ativo = models.BooleanField(default=True, db_index=True, verbose_name="Cadastro ativo")
     hipertensao = models.BooleanField(default=False, verbose_name="Hipertensão (HAS)")
