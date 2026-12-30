@@ -9,21 +9,22 @@ logger = logging.getLogger(__name__)
 class AuditoriaSegurancaMiddleware:
     """Registra eventos administrativos sem capturar dados clínicos ou senhas."""
 
-    EXCLUIDOS = ("/consulta/", "/consultas/", "/prescricao/", "/prescricoes/")
+    EXCLUIDOS = ("/consulta/", "/consultas/", "/prescricao/", "/prescricoes/", "/admin/consultas/")
 
     def __init__(self, get_response):
         self.get_response = get_response
 
     def __call__(self, request):
+        usuario_antes = request.user
         response = self.get_response(request)
         try:
-            self.registrar(request, response)
+            self.registrar(request, response, usuario_antes)
         except Exception:
             # A trilha nunca deve interromper consultas, prescrições ou autosave.
             logger.exception("Falha ao gravar auditoria de segurança.")
         return response
 
-    def registrar(self, request, response):
+    def registrar(self, request, response, usuario_antes):
         path = request.path
         if path.startswith(self.EXCLUIDOS):
             return
@@ -66,8 +67,9 @@ class AuditoriaSegurancaMiddleware:
         except ValueError:
             ip = None
 
+        usuario_evento = usuario_antes if path == "/logout/" else request.user
         AuditoriaSistema.objects.create(
-            usuario=request.user if request.user.is_authenticated else None,
+            usuario=usuario_evento if usuario_evento.is_authenticated else None,
             evento=event,
             metodo=method,
             caminho=path[:500],
