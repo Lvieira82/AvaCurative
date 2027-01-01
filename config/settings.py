@@ -144,7 +144,7 @@ LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/login/'
 MEDIA_URL = '/media/'
 
-MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", "/var/data/media"))
+MEDIA_ROOT = Path(os.environ.get("MEDIA_ROOT", "/var/data/media" if Path("/var/data").exists() else BASE_DIR / "media"))
 
 # Envio de e-mails da AVA Curativos (configurar no ambiente de produção)
 EMAIL_BACKEND = "django.core.mail.backends.smtp.EmailBackend"
