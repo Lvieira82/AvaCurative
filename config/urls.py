@@ -2,7 +2,8 @@
 from django.contrib import admin
 from django.conf import settings
 from django.conf.urls.static import static
-from django.urls import path, reverse_lazy
+from django.urls import path, re_path, reverse_lazy
+from config.media_views import media_protegida
 from django.contrib.auth import views as auth_views
 from usuarios.views import login_view, logout_view, cadastro_usuario
 from pacientes.views import home, cadastrar_paciente, buscar_paciente, arquivo_paciente, autocomplete_pacientes, historico_consultas, editar_paciente, alterar_status_paciente, excluir_paciente
@@ -99,3 +100,10 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT
     )
+
+
+# Arquivos de mídia em produção: acesso restrito a usuários autenticados.
+if not settings.DEBUG:
+    urlpatterns += [
+        re_path(r"^media/(?P<path>.*)$", media_protegida, name="media_protegida"),
+    ]
